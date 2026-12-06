@@ -1,0 +1,31 @@
+{
+  "day": "2026-10-15",
+  "clock": "ts_event",
+  "symbol": "AAPL",
+  "leader": "XNAS",
+  "t": 1792083181655973922,
+  "side": "ask",
+  "ny_time": "2026-10-15 12:53:01.655973922-04:00",
+  "followers": [
+    {
+      "follower": "ARCX",
+      "latency_us": 244.9
+    },
+    {
+      "follower": "BATS",
+      "latency_us": 271.7
+    },
+    {
+      "follower": "EDGX",
+      "latency_us": 292.9
+    },
+    {
+      "follower": "XNYS",
+      "latency_us": 479.0
+    },
+    {
+      "follower": "IEXG",
+      "latency_us": 579.2
+    }
+  ]
+}

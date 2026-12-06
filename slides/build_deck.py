@@ -1,46 +1,58 @@
 """Build the p113 final presentation deck from the repo's own results.
 
-Run:  py -3.12 slides/build_deck.py
-Out:  slides/p113_final_presentation.pptx  (+ slides/fig_*.png)
-Every number on a slide comes from results/RESULTS.md, results/rth_regimes.csv
-or results/meta_muse/summary_2026-09-09_rth.md.
+Run:  python slides/race_event.py   (once; needs data/2026-10-15)
+      python slides/build_deck.py
+Out:  slides/p113_final_presentation.pptx (+ slides/fig_*.png)
+Every number on a slide comes from results/RESULTS.md, results/rth_regimes.csv,
+results/meta_muse/summary_2026-09-09_rth.md, outputs/2026-10-15/*.csv or slides/race_event.json.
 """
+import json
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from pptx import Presentation
 from pptx.dml.color import RGBColor
-from pptx.util import Emu, Inches, Pt
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN
+from pptx.util import Inches, Pt
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "slides"
+DAY = ROOT / "outputs" / "2026-10-15"
+MM = ROOT / "results" / "meta_muse"
 NAVY = RGBColor(0x14, 0x2B, 0x4C)
-GREY = RGBColor(0x55, 0x55, 0x55)
-ACCENT = RGBColor(0xD9, 0x6C, 0x1E)
+GREY = RGBColor(0x5F, 0x63, 0x68)
+INK = RGBColor(0x22, 0x22, 0x22)
+ORANGE = RGBColor(0xD9, 0x6C, 0x1E)
+LIGHT = RGBColor(0xEE, 0xF2, 0xF7)
+NAMES = {"XNAS": "Nasdaq", "ARCX": "NYSE Arca", "BATS": "Cboe BZX", "EDGX": "Cboe EDGX",
+         "XNYS": "NYSE", "IEXG": "IEX"}
+plt.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False, "axes.spines.right": False})
 
 
+# ---------- figures ----------
 def fig_volatility():
     df = pd.read_csv(ROOT / "results" / "rth_regimes.csv")
     df = df[df["cut"] == "all regular hours"].copy()
-    df["label"] = df["day"].str[5:] + "\n" + df["clock"]
+    df["label"] = df["day"].str[5:].str.replace("-", "/") + "\n" + df["clock"].map(
+        {"ts_recv": "Databento clock", "ts_event": "exchange clock"})
     df["pct"] = (df["volatile_us"] / df["calm_us"] - 1) * 100
-    fig, ax = plt.subplots(figsize=(10, 4.6), dpi=200)
-    x = range(len(df))
-    ax.bar([i - 0.2 for i in x], df["calm_us"], 0.4, label="calm seconds", color="#4C72B0")
-    ax.bar([i + 0.2 for i in x], df["volatile_us"], 0.4, label="volatile seconds", color="#DD8452")
+    fig, ax = plt.subplots(figsize=(10, 4.8), dpi=200)
+    x = np.arange(len(df))
+    ax.bar(x - 0.2, df["calm_us"], 0.4, label="calm seconds", color="#4C72B0")
+    ax.bar(x + 0.2, df["volatile_us"], 0.4, label="volatile seconds (top quarter)", color="#DD8452")
     for i, (_, r) in enumerate(df.iterrows()):
-        ax.text(i + 0.2, r["volatile_us"] + 8, f"+{r['pct']:.0f}%\n{r['pairs_slower_in_volatile']} pairs",
-                ha="center", fontsize=8)
-    ax.set_xticks(list(x))
+        ax.text(i + 0.2, r["volatile_us"] + 8, f"+{r['pct']:.0f}%", ha="center", fontsize=11, fontweight="bold")
+        ax.text(i, -62, f"{r['pairs_slower_in_volatile']} pairs slower", ha="center", fontsize=8, color="#555")
+    ax.set_xticks(x)
     ax.set_xticklabels(df["label"], fontsize=9)
-    ax.set_ylabel("median of 30 pair medians (µs)")
-    ax.set_ylim(0, df["volatile_us"].max() * 1.25)
-    ax.set_title("Regular hours: reaction latency in calm vs volatile seconds")
-    ax.legend(loc="upper left", fontsize=9)
-    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_ylabel("median of 30 venue-pair medians (µs)")
+    ax.set_ylim(0, df["volatile_us"].max() * 1.2)
+    ax.legend(loc="upper left", fontsize=9, frameon=False)
     fig.tight_layout()
     p = OUT / "fig_volatility.png"
     fig.savefig(p)
@@ -48,39 +60,131 @@ def fig_volatility():
     return p, df["pct"].min(), df["pct"].max()
 
 
-def add_title(slide, text, sub=None):
-    tb = slide.shapes.add_textbox(Inches(0.5), Inches(0.3), Inches(12.3), Inches(0.9))
-    p = tb.text_frame.paragraphs[0]
-    p.text = text
-    p.font.size, p.font.bold, p.font.color.rgb = Pt(30), True, NAVY
+def fig_race():
+    info = json.loads((OUT / "race_event.json").read_text())
+    q = pd.read_csv(OUT / "race_quotes.csv")
+    side = info["side"]
+    lead = q[(q.venue == info["leader"]) & (q.us >= 0)].iloc[0]
+    target = round(float(lead[side]), 2)
+    order = [info["leader"]] + [f["follower"] for f in info["followers"]]
+    arrive = {info["leader"]: 0.0, **{f["follower"]: f["latency_us"] for f in info["followers"]}}
+    x0, x1 = -150, 800
+    fig, ax = plt.subplots(figsize=(11, 4.6), dpi=200)
+    for row, v in enumerate(order):
+        y = len(order) - 1 - row
+        before = q[(q.venue == v) & (q.us < arrive[v])]
+        old = round(float(before[side].iloc[-1]), 2) if len(before) else None
+        ax.barh(y, arrive[v] - x0, left=x0, height=0.5, color="#C9CED6")
+        ax.barh(y, x1 - arrive[v], left=arrive[v], height=0.5, color="#DD8452" if v != info["leader"] else "#142B4C")
+        ax.plot(arrive[v], y, "o", color="black", ms=6, zorder=3)
+        lab = "moves first" if v == info["leader"] else f"+{arrive[v]:.0f} µs"
+        ax.text(arrive[v] + 12, y + 0.33, lab, fontsize=11, fontweight="bold", va="bottom")
+        if old is not None and v != info["leader"]:
+            ax.text(x0 + 8, y, f"ask ${old:.2f}", fontsize=8, va="center", color="#333")
+        ax.text(x1 - 8, y, f"ask ${target:.2f}", fontsize=8, va="center", ha="right", color="white")
+    ax.set_yticks(range(len(order)))
+    ax.set_yticklabels([NAMES[v] for v in reversed(order)], fontsize=11)
+    ax.set_xlim(x0, x1)
+    ax.set_ylim(-0.6, len(order) - 0.2)
+    ax.axvline(0, color="#142B4C", lw=1, ls="--")
+    ax.set_xlabel("microseconds after Nasdaq's best ask moved (exchange clock)")
+    ax.spines["left"].set_visible(False)
+    fig.tight_layout()
+    p = OUT / "fig_race.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p, info, target
+
+
+def fig_network():
+    """Classical MDS of the symmetric latency matrix: venues that react to each other quickly sit close."""
+    m = pd.read_csv(DAY / "latency_matrix_ts_event.csv", index_col=0)
+    v = list(m.index)
+    a = m.loc[v, v].to_numpy(float)
+    d = np.where(np.isnan(a), a.T, a)
+    d = (d + d.T) / 2
+    np.fill_diagonal(d, 0)
+    n = len(v)
+    j = np.eye(n) - 1 / n
+    b = -0.5 * j @ (d ** 2) @ j
+    w, vec = np.linalg.eigh(b)
+    idx = np.argsort(w)[::-1][:2]
+    xy = vec[:, idx] * np.sqrt(np.maximum(w[idx], 0))
+    share = pd.read_csv(DAY / "leadership_share_ts_event.csv", index_col=0)["leadership_share"]
+    fig, ax = plt.subplots(figsize=(8, 6), dpi=200)
+    for i in range(n):
+        for k in range(i + 1, n):
+            if d[i, k] < 320:
+                ax.plot(*xy[[i, k]].T, color="#4C72B0", lw=7 * 120 / d[i, k], alpha=0.55, zorder=1)
+                mid = xy[[i, k]].mean(axis=0)
+                ax.text(*mid, f"{d[i, k]:.0f}", fontsize=8, color="#1f3b63", ha="center", va="center",
+                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85), zorder=2)
+    for i, name in enumerate(v):
+        ax.scatter(*xy[i], s=3500 * share[name], color="#DD8452", edgecolor="#142B4C", lw=1.5, zorder=3)
+        ax.text(xy[i, 0], xy[i, 1] - 0.0, NAMES[name], ha="center", va="center", fontsize=10,
+                fontweight="bold", zorder=4)
+    pad = 60
+    ax.set_xlim(xy[:, 0].min() - pad * 2, xy[:, 0].max() + pad * 2)
+    ax.set_ylim(xy[:, 1].min() - pad * 1.5, xy[:, 1].max() + pad * 1.5)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.tight_layout()
+    p = OUT / "fig_network.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
+# ---------- slide helpers ----------
+def chrome(slide, n, speaker, title, sub=None):
+    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(13.333), Inches(0.12))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = NAVY
+    bar.line.fill.background()
+    tb = slide.shapes.add_textbox(Inches(0.5), Inches(0.3), Inches(12.3), Inches(1.0))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text = title
+    p.font.size, p.font.bold, p.font.color.rgb = Pt(28), True, NAVY
     if sub:
-        p2 = tb.text_frame.add_paragraph()
+        p2 = tf.add_paragraph()
         p2.text = sub
-        p2.font.size, p2.font.color.rgb = Pt(15), GREY
+        p2.font.size, p2.font.color.rgb = Pt(14), GREY
+    ft = slide.shapes.add_textbox(Inches(0.5), Inches(7.05), Inches(12.3), Inches(0.35)).text_frame
+    p = ft.paragraphs[0]
+    p.text = f"p113 · Exchange Latency and Market Reaction · Databento    |    {speaker}    |    {n}"
+    p.font.size, p.font.color.rgb = Pt(10), GREY
 
 
-def add_bullets(slide, items, left, top, width, height, size=17):
+def bullets(slide, items, left, top, width, height, size=17):
     tf = slide.shapes.add_textbox(left, top, width, height).text_frame
     tf.word_wrap = True
     for i, it in enumerate(items):
         p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
-        bold = it.startswith("**")
-        p.text = ("• " if not bold else "") + it.strip("*")
-        p.font.size = Pt(size)
-        p.font.bold = bold
-        p.font.color.rgb = NAVY if bold else RGBColor(0x22, 0x22, 0x22)
-        p.space_after = Pt(8)
+        head = it.startswith("**")
+        p.text = it.strip("*") if head else "• " + it
+        p.font.size = Pt(size + (1 if head else 0))
+        p.font.bold = head
+        p.font.color.rgb = NAVY if head else INK
+        p.space_after = Pt(6 if head else 8)
+        if head and i:
+            p.space_before = Pt(8)
 
 
-def add_pic(slide, path, left, top, width=None, height=None):
-    slide.shapes.add_picture(str(path), left, top, width=width, height=height)
-
-
-def footer(slide, n, speaker):
-    tb = slide.shapes.add_textbox(Inches(0.5), Inches(7.05), Inches(12.3), Inches(0.35))
-    p = tb.text_frame.paragraphs[0]
-    p.text = f"p113 · Exchange Latency and Market Reaction · Databento        {speaker}        {n}"
-    p.font.size, p.font.color.rgb = Pt(10), GREY
+def callout(slide, left, top, big, small, w=Inches(3.8)):
+    box = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, left, top, w, Inches(1.7))
+    box.fill.solid()
+    box.fill.fore_color.rgb = LIGHT
+    box.line.fill.background()
+    tf = box.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    p.text, p.alignment = big, PP_ALIGN.CENTER
+    p.font.size, p.font.bold, p.font.color.rgb = Pt(36), True, ORANGE
+    q = tf.add_paragraph()
+    q.text, q.alignment = small, PP_ALIGN.CENTER
+    q.font.size, q.font.color.rgb = Pt(14), NAVY
 
 
 def notes(slide, text):
@@ -89,189 +193,229 @@ def notes(slide, text):
 
 def main():
     vol_png, vmin, vmax = fig_volatility()
+    race_png, race, target = fig_race()
+    net_png = fig_network()
+    lat = {f["follower"]: f["latency_us"] for f in race["followers"]}
     prs = Presentation()
     prs.slide_width, prs.slide_height = Inches(13.333), Inches(7.5)
     blank = prs.slide_layouts[6]
-    o = ROOT / "outputs" / "2026-10-15"
-    mm = ROOT / "results" / "meta_muse"
+    pic = lambda s, p, l, t, w=None, h=None: s.shapes.add_picture(str(p), l, t, width=w, height=h)
 
     # 1 title
     s = prs.slides.add_slide(blank)
-    tb = s.shapes.add_textbox(Inches(0.8), Inches(2.2), Inches(11.7), Inches(3))
-    tf = tb.text_frame
+    bg = s.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(13.333), Inches(7.5))
+    bg.fill.solid()
+    bg.fill.fore_color.rgb = NAVY
+    bg.line.fill.background()
+    tf = s.shapes.add_textbox(Inches(0.9), Inches(1.9), Inches(11.5), Inches(4)).text_frame
     tf.word_wrap = True
-    p = tf.paragraphs[0]
-    p.text = "How fast does a price move travel across US equity venues?"
-    p.font.size, p.font.bold, p.font.color.rgb = Pt(38), True, NAVY
-    for line, sz, col in [
-        ("p113 Exchange Latency and Market Reaction Study, for Databento", 22, GREY),
-        ("Samuel Marriott · Marilyn Risinger · Macdonald Makgolo", 20, RGBColor(0x22, 0x22, 0x22)),
-        ("QAM Capstone, Fordham Gabelli · Prof. Michael Robbins · Sponsor: Eric Duncan, Databento", 15, GREY),
-    ]:
-        q = tf.add_paragraph()
-        q.text, q.font.size, q.font.color.rgb = line, Pt(sz), col
-        q.space_before = Pt(12)
-    notes(s, "SAM (0:45). Thank you. We are p113, sponsored by Databento. One question: when the price of a stock "
-             "changes on one exchange, how long until the other exchanges show it, and does that get worse when "
-             "the market is busy. Answer up front: a few hundred microseconds, and about 12 to 22 percent slower "
+    lines = [("How fast does a price move travel across US stock exchanges?", 38, True, RGBColor(255, 255, 255)),
+             ("p113 Exchange Latency and Market Reaction Study · sponsored by Databento", 20, False, RGBColor(0xF2, 0xB0, 0x7B)),
+             ("Samuel Marriott · Marilyn Risinger · Macdonald Makgolo", 20, False, RGBColor(255, 255, 255)),
+             ("QAM Capstone, Fordham Gabelli · Prof. Michael Robbins · Sponsor: Eric Duncan, Databento", 14, False,
+              RGBColor(0xC8, 0xD0, 0xDC))]
+    for i, (t, sz, b, c) in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.text, p.font.size, p.font.bold, p.font.color.rgb = t, Pt(sz), b, c
+        p.space_before = Pt(0 if i == 0 else 14)
+    notes(s, "SAM (0:45). Good afternoon. We are p113, sponsored by Databento. Our question: when a stock's price "
+             "changes on one exchange, how long until the other exchanges show it, and does that get worse when the "
+             f"market is busy. Short answer: a few hundred microseconds, and {vmin:.0f} to {vmax:.0f} percent slower "
              "in volatile seconds.")
 
     # 2 question
     s = prs.slides.add_slide(blank)
-    add_title(s, "The question and why Databento cares")
-    add_bullets(s, [
+    chrome(s, 2, "Sam", "The question, and why Databento cares")
+    bullets(s, [
         "**The question",
-        "A US stock trades on 16+ exchanges at once. When one exchange's best price moves, how long until the others follow?",
+        "A US stock is quoted on more than a dozen exchanges at once. When one exchange's best price moves, how long until the others follow?",
         "Does that delay change when the market is volatile?",
-        "**Why it matters to Databento and its clients",
-        "Databento sells timestamped data from every venue. Clients need to know which feed moves first and how stale each one is.",
-        "A measured venue-timing picture is public material showing what the data can do.",
-        "**What we delivered",
-        "A tested, public pipeline (GitHub: smar-01/qam-p113-latency), venue latency maps, a volatility result, and a news-day event study.",
+        "**Why it matters",
+        "Databento sells timestamped data from every venue. Its clients need to know which feed moves first and how stale each one is.",
+        "A measured, checkable venue-timing picture is public material showing what the data can do.",
+        "**Where we started",
+        "Nothing was handed to us: no code, no data, no prior results. Kickoff with Eric Duncan on 10/5.",
     ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.5))
-    footer(s, 2, "Sam")
-    notes(s, "SAM (1:30). Databento records every US exchange's feed with precise timestamps. Eric asked us at the "
-             "10/5 kickoff to measure how fast information moves between venues, and whether it changes in volatile "
-             "periods. Nothing was handed to us: we built the data pull, the method and the tests from scratch.")
+    notes(s, "SAM (1:15). Databento records every US exchange's feed with precise timestamps. At our 10/5 kickoff "
+             "Eric asked us to measure how fast information moves between venues and whether that changes in "
+             "volatile periods. We started from zero: we built the data pull, the method and the tests ourselves. "
+             "Macdonald will walk through the data and method.")
 
     # 3 data + method
     s = prs.slides.add_slide(blank)
-    add_title(s, "Data and method")
-    add_bullets(s, [
-        "**Data",
-        "Databento MBP-1: every top-of-book quote change, per venue.",
-        "AAPL, SPY, MSFT on Nasdaq, NYSE, NYSE Arca, Cboe BZX, Cboe EDGX, IEX.",
-        "Three days picked by SPY's range: widest (8/4, 1.98%), middle (10/15, 1.14%), narrowest (10/13, 0.37%).",
+    chrome(s, 3, "Macdonald", "Data and method")
+    bullets(s, [
+        "**Data: Databento MBP-1, every top-of-book quote change, per venue",
+        "AAPL, SPY, MSFT on Nasdaq, NYSE, NYSE Arca, Cboe BZX, Cboe EDGX and IEX.",
+        "Three days chosen by SPY's daily range: widest (8/4, 1.98%), middle (10/15, 1.14%), narrowest (10/13, 0.37%).",
         "**Reaction latency",
-        "Leader venue's best bid or ask moves to a new price → time until the follower's quote reaches that price.",
-        "Follower already there: dropped. No match within 10 ms: censored.",
-        "**Two clocks",
-        "ts_recv: when Databento received the message. ts_event: the exchange's own timestamp. We report both.",
-    ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.5), size=16)
-    footer(s, 3, "Sam")
-    notes(s, "SAM (2:00). We use top-of-book quotes for three of the most liquid symbols on six venues. We picked "
-             "three days on purpose: the widest, a middle and the narrowest SPY day between August and October. "
-             "Our measure: a venue moves its best price; we time how long until each other venue's quote reaches "
-             "that price. If the follower was already there it doesn't count. If it doesn't get there in 10 ms we "
-             "call it censored. We run everything on two clocks because they answer different questions: "
-             "Databento's receive time includes the network path, the exchange timestamp compares different "
-             "exchanges' clocks.")
+        "A leader venue's best bid or ask moves to a new price; we time how long until each follower's quote reaches that price.",
+        "Follower already at that price: dropped. No match within 10 ms: censored.",
+        "**Two clocks, reported side by side",
+        "Databento clock (ts_recv): when Databento received the message, so it includes the network path.",
+        "Exchange clock (ts_event): each exchange's own timestamp, so it compares different exchanges' clocks.",
+    ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.6), size=16)
+    notes(s, "MACDONALD (1:45). We use top-of-book quotes for three of the most liquid symbols on six venues, on "
+             "three days picked on purpose: the widest, a middle and the narrowest SPY day from August to October. "
+             "The measure: a venue moves its best price, and we time how long until each other venue's quote gets "
+             "to that price. If the follower was already there it doesn't count; if it doesn't get there in 10 "
+             "milliseconds we call it censored. We report two clocks because neither is perfect: Databento's "
+             "receive time includes the network path, the exchange timestamp compares different exchanges' clocks. "
+             "Back to Sam for what one of these events looks like.")
 
-    # 4 finding 1 heatmap
+    # 4 race
     s = prs.slides.add_slide(blank)
-    add_title(s, "Finding 1: most venue pairs react within a few hundred microseconds",
-              "Median reaction latency by leader and follower, 2026-10-15, exchange clock (µs)")
-    add_pic(s, o / "heatmap_ts_event.png", Inches(0.4), Inches(1.45), height=Inches(5.5))
-    add_bullets(s, [
-        "Median pair: 222-337 µs (exchange clock), 355-473 µs (Databento clock) across the three days.",
-        "Cboe BZX and EDGX move almost together: 9-29 µs.",
-        "IEX stands apart: others reach its price in ~400-585 µs, consistent with its 350 µs speed bump; moves starting on IEX are matched slowly.",
-        "Nasdaq moves first most often on the exchange clock (leadership share 0.68-0.71).",
-    ], Inches(7.6), Inches(1.6), Inches(5.3), Inches(5.3), size=15)
-    footer(s, 4, "Sam")
-    notes(s, "SAM (2:30). Read rows as the venue that moved first, columns as the venue that reacts. Most cells are "
-             "200 to 500 microseconds. Two things jump out. BZX and EDGX, both Cboe, react to each other in 16 and "
-             "43 microseconds: they sit in the same data center. And the IEX row is dark: when IEX moves first, "
-             "others take about a millisecond, and others reach IEX's price slowly too, which fits its 350 "
-             "microsecond speed bump. On the exchange clock Nasdaq is the venue that moves first most often.")
+    chrome(s, 4, "Sam", "One real move: Nasdaq moves first, the others follow within 0.6 ms",
+           f"AAPL, 10/15 at {race['ny_time'][11:23]} ET: Nasdaq's best ask drops one cent to ${target:.2f}. "
+           "A typical event, chosen as the closest to that day's pair medians.")
+    pic(s, race_png, Inches(0.5), Inches(1.6), w=Inches(12.3))
+    notes(s, "SAM (1:30). This is one real event, and we chose it as the most typical one of the day, not the most "
+             f"dramatic. At 12:53 Nasdaq's best ask for Apple drops one cent. NYSE Arca follows in {lat['ARCX']:.0f} "
+             f"microseconds, the two Cboe venues in about {lat['BATS']:.0f} and {lat['EDGX']:.0f}, NYSE in "
+             f"{lat['XNYS']:.0f}, and IEX last at {lat['IEXG']:.0f}. For scale, a blink is about 100,000 microseconds. "
+             "Now we do this millions of times.")
 
-    # 5 finding 2 volatility
+    # 5 heatmap
     s = prs.slides.add_slide(blank)
-    add_title(s, f"Finding 2: reaction is {vmin:.0f}-{vmax:.0f}% slower in volatile seconds",
-              "Regular hours; volatile = trailing 5-minute realized vol above the day's median")
-    add_pic(s, vol_png, Inches(0.4), Inches(1.5), width=Inches(8.4))
-    add_bullets(s, [
-        "Holds on every day and both clocks: 28-30 of 30 venue pairs slower when volatile.",
+    chrome(s, 5, "Sam", "Finding 1: most venue pairs react within a few hundred microseconds",
+           "Median reaction latency by leader (row) and follower (column), 10/15, exchange clock, µs")
+    pic(s, DAY / "heatmap_ts_event.png", Inches(0.4), Inches(1.5), h=Inches(5.45))
+    bullets(s, [
+        "Median pair across the three days: 222-337 µs (exchange clock), 355-473 µs (Databento clock).",
+        "Cboe BZX and EDGX react to each other in 9-29 µs: two venues of the same operator.",
+        "IEX stands apart: others take ~400-585 µs to reach its price (Databento clock), consistent with its 350 µs speed bump.",
+        "Nasdaq moves first most often on the exchange clock: leadership share 0.68-0.71 each day.",
+    ], Inches(7.5), Inches(1.6), Inches(5.4), Inches(5.3), size=15)
+    notes(s, "SAM (2:00). Rows are the venue that moved first, columns the venue that reacts. Most cells are 200 to "
+             "500 microseconds. Two patterns: the two Cboe exchanges, BZX and EDGX, react to each other in 16 and 43 "
+             "microseconds here. And the IEX row is dark: when IEX moves first the others take about a millisecond "
+             "to match, which fits IEX's 350-microsecond speed bump. On the exchange clock, Nasdaq is the venue "
+             "that moves first most often, about 70 percent of the time it's involved.")
+
+    # 6 volatility
+    s = prs.slides.add_slide(blank)
+    chrome(s, 6, "Sam", f"Finding 2: reaction is {vmin:.0f}-{vmax:.0f}% slower in volatile seconds",
+           "Regular hours only. Volatile = the top quarter of seconds by trailing 5-minute realized volatility")
+    pic(s, vol_png, Inches(0.4), Inches(1.5), w=Inches(8.5))
+    bullets(s, [
+        "Holds on every day and both clocks: 28-30 of 30 venue pairs are slower when volatile.",
         "Still holds with the first and last 5 minutes dropped (27-30 of 30).",
         "But a wider day is not a slower day: the widest day (8/4) had the lowest latency.",
-        "So the effect is within the day, not across days.",
-    ], Inches(9.0), Inches(1.6), Inches(4.0), Inches(5.3), size=15)
-    footer(s, 5, "Sam")
-    notes(s, "SAM (2:00). Within each day we split seconds into calm and volatile by trailing realized volatility. "
-             "On all three days and both clocks, latency is 12 to 22 percent higher in volatile seconds, and almost "
-             "every one of the 30 pairs agrees. We checked that the open and close aren't driving it. A surprise: "
-             "the widest day overall was the fastest day. So what matters is the moment, not the day. Hand to Marilyn.")
+        "So the effect is about the moment, not the day.",
+    ], Inches(9.1), Inches(1.6), Inches(3.9), Inches(5.3), size=15)
+    notes(s, "SAM (1:45). Within each day we split seconds into calm and volatile by trailing realized volatility. "
+             f"On all three days and both clocks, latency is {vmin:.0f} to {vmax:.0f} percent higher in volatile "
+             "seconds, and almost every one of the 30 pairs agrees. Dropping the open and close doesn't change it. "
+             "The surprise: the widest day was the fastest day. What matters is the moment, not the day. "
+             "Marilyn will show what happens on a real news day.")
 
-    # 6 META event study
+    # 7 META
     s = prs.slides.add_slide(blank)
-    add_title(s, "Event study: META on a news day across 14 venues",
-              "2026-09-09, regular hours, 1.76M quote updates, 20 moves of 10+ bps in 10 s")
-    add_pic(s, mm / "nbbo_time_share_2026-09-09_rth.png", Inches(0.4), Inches(1.5), width=Inches(7.4))
-    add_bullets(s, [
-        "Nasdaq is at the best bid or ask ~70% of the session; Arca, BZX, EDGX follow.",
-        "During the 20 biggest moves every venue's share drops: the quote gets thinner exactly when it matters.",
-        "Who reaches the new price first: NYSE in 35% of big moves, Cboe BZX 20%.",
-        "Leadership share (exchange clock): Nasdaq 0.65, BZX 0.58; IEX 0.29.",
-        "Combined NBBO locked or crossed only 0.014% of the session.",
-    ], Inches(8.0), Inches(1.6), Inches(5.0), Inches(5.3), size=14)
-    footer(s, 6, "Marilyn")
-    notes(s, "MARILYN (3:30). We took one news day, META on 9/9, and widened to all 14 lit venues Databento carries. "
-             "This chart is how much of the time each venue is quoting the best price. Nasdaq is there about 70 "
-             "percent of the session. During the 20 biggest moves, orange, every venue's share falls: liquidity "
-             "thins exactly when prices jump. On who gets to the new price first in a big move, NYSE leads 35 "
-             "percent of the time, BZX 20 percent. Over the whole session Nasdaq moves first most often. "
-             "This is the template for a news-day 'race' visual Databento could publish.")
+    chrome(s, 7, "Marilyn", "Event study: META around the Muse launch, across all 14 lit venues",
+           "9/9 regular hours · 1.76M quote updates · 20 big moves (10+ bps within 10 s)")
+    pic(s, MM / "nbbo_time_share_2026-09-09_rth.png", Inches(0.4), Inches(1.5), w=Inches(7.5))
+    bullets(s, [
+        "Nasdaq quotes the best price ~70% of the session; Arca, BZX and EDGX follow.",
+        "In the 20 biggest moves the major venues' shares all fall: the best quote thins exactly when prices jump.",
+        "First to reach the new price in big moves: NYSE 35%, MIAX Pearl 30%, Cboe BZX 20%, Nasdaq 0%.",
+        "Over the whole session, among the 7 tight-spread venues, Nasdaq moves first most often (share 0.64, exchange clock).",
+        "Combined best bid/offer locked or crossed only 0.014% of the session.",
+    ], Inches(8.1), Inches(1.6), Inches(4.9), Inches(5.3), size=14)
+    notes(s, "MARILYN (3:00). We took one news day, META on 9/9 around the Muse launch, and widened to all 14 lit "
+             "venues Databento carries. This chart is how much of the time each venue is quoting the best price. "
+             "Nasdaq is there about 70 percent of the session. During the 20 biggest moves, in orange, the big "
+             "venues' shares fall: liquidity thins exactly when prices jump. The surprise is who gets to the new "
+             "price first in a big move: NYSE 35 percent of the time, MIAX Pearl 30, BZX 20, and Nasdaq never, "
+             "even though Nasdaq leads small moves all day. Day-to-day quoting and big-move price discovery are "
+             "different things. This is a template for a news-day venue race Databento could publish.")
 
-    # 7 checks + limits
+    # 8 checks + limits
     s = prs.slides.add_slide(blank)
-    add_title(s, "How we know the numbers are right, and what they can't say yet")
-    add_bullets(s, [
+    chrome(s, 8, "Macdonald", "How we know the numbers are right, and what they can't say yet")
+    bullets(s, [
         "**Checks",
-        "19 unit tests recover known lags planted in synthetic quote streams.",
-        "An independent script recomputed 6 symbol-pair cases from the raw files with separate code: identical counts and medians.",
-        "A numeric bug (midpoint precision, lead-lag normalization) was found and fixed early; tests now guard it.",
-        "Locked or crossed quotes: 0.000% of regular-hours rows (AAPL, SPY, 4 venues).",
+        "57 automated tests pass, including recovery of known lags planted in synthetic quote streams.",
+        "A separate script recomputed 6 symbol-pair cases straight from the raw files: identical counts and medians.",
+        "An early precision bug (midpoint rounding, lead-lag scaling) was found, fixed, and is now covered by tests.",
+        "Locked or crossed quotes: 0.000% of regular-hours rows (AAPL and SPY, 4 venues).",
         "**Limits",
-        "Three days, three symbols: descriptive, no confidence intervals yet.",
-        "Only 24-29% of cases match within 10 ms; the rest are censored, so medians describe matched cases.",
-        "'Leader' means moved first, not caused. Volume may rise with volatility; our split doesn't separate them.",
+        "Three days and three symbols: descriptive numbers, no confidence intervals yet.",
+        "Only 24-29% of cases match within 10 ms; the rest are censored, so the medians describe matched cases.",
+        "'Moved first' is not 'caused'. Volume may rise with volatility, and our split doesn't separate the two.",
     ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.6), size=16)
-    footer(s, 7, "Macdonald")
-    notes(s, "MACDONALD (2:00). Before trusting any of this we tested it. We planted known delays in synthetic data "
-             "and the code recovers them. A second script, written separately, recomputed six cases from the raw "
-             "files and matched exactly. Early on a precision bug gave absurd ratios; we found it, fixed it, and "
-             "the tests keep it fixed. Limits, honestly: three days is a sample, not a result; most cases don't "
-             "match within 10 ms; and moving first is not causing. Those limits are the plan for next semester.")
+    notes(s, "MACDONALD (1:45). Before trusting any of this we tested it. We plant known delays in synthetic data "
+             "and the code recovers them; 57 tests pass. A second script, written separately, recomputed six cases "
+             "from the raw files and matched exactly. Early on a precision bug gave absurd ratios; we caught it and "
+             "the tests keep it fixed. The limits, plainly: three days is a sample, not a law; most cases don't "
+             "match within 10 milliseconds; and moving first is not causing. Those limits are the plan for next "
+             "semester. Sam will show the graph view.")
 
-    # 8 next semester
+    # 9 network
     s = prs.slides.add_slide(blank)
-    add_title(s, "Next semester: three directions")
-    add_bullets(s, [
+    chrome(s, 9, "Sam", "A first graph view: the venue latency map",
+           "Venues placed so that distance ≈ average reaction latency (10/15, exchange clock); "
+           "dot size = how often the venue moves first; lines = pairs under 320 µs")
+    pic(s, net_png, Inches(0.4), Inches(1.45), h=Inches(5.5))
+    bullets(s, [
+        "The two Cboe venues sit on top of each other; Nasdaq, Arca and NYSE form the core; IEX is out on its own.",
+        "This is the graph Professor Robbins asked for: venues as nodes, reaction speed as edges.",
+        "Next: directed edges, a separate graph for calm and volatile seconds, and which edges change.",
+    ], Inches(7.9), Inches(1.7), Inches(5.0), Inches(5.0), size=15)
+    notes(s, "SAM (1:30). Professor Robbins asked us to think about graph theory. This is a first pass: each venue "
+             "is a node, and we place them so the distance between two venues matches how fast they react to each "
+             "other. Bigger dots move first more often. The two Cboe venues are almost the same point, Nasdaq, Arca "
+             "and NYSE form the core, and IEX sits alone because of its speed bump. The next step is directed edges "
+             "and comparing the graph in calm and volatile seconds. Marilyn, next semester.")
+
+    # 10 next semester
+    s = prs.slides.add_slide(blank)
+    chrome(s, 10, "Marilyn", "Next semester: three directions")
+    bullets(s, [
         "**1. Scale up with confidence intervals",
-        "60+ trading days, 10+ symbols, bootstrap intervals on every headline number, longer horizon than 10 ms.",
-        "**2. Market-by-order (MBO), as Databento suggested",
-        "Order-level data shows why a venue's quote moved (new order, cancel, trade), not just when.",
-        "**3. A venue network (graph) of who leads whom",
-        "Venues as nodes, lead-lag as weighted edges; track how the graph changes in volatile periods and forecast the next leader on held-out days.",
+        "60+ trading days, 10+ symbols, bootstrap intervals on every headline number, a horizon longer than 10 ms.",
+        "**2. Market-by-order data, as Databento suggested",
+        "Order-level data shows why a quote moved (new order, cancel or trade), not just when.",
+        "**3. The venue graph over time",
+        "Directed lead-lag networks for calm vs volatile periods; test whether the graph predicts the next leader on held-out days.",
         "**Handoff",
-        "Public repo with cost-guarded data pull, analysis, tests and results; next cohort can start on the science, not the setup.",
+        "Public repo smar-01/qam-p113-latency: cost-guarded data pull, analysis, 57 tests, results and this deck's code.",
     ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.6), size=16)
-    footer(s, 8, "Macdonald → Sam")
-    notes(s, "MACDONALD then SAM (2:00). First, scale: many more days and symbols with intervals, and a longer "
-             "horizon so fewer cases are censored. Second, market-by-order data, which Eric suggested, to see why a "
-             "quote moved. SAM: third, Professor Robbins suggested a graph view: each venue a node, lead-lag the "
-             "edges, and watch the network change when volatility rises. Everything is in a public repo with tests, "
-             "so the next team starts on the science.")
+    notes(s, "MARILYN (1:15). Three directions. First, scale: many more days and symbols with confidence intervals, "
+             "and a longer horizon so fewer cases are censored. Second, market-by-order data, which Eric suggested, "
+             "to see why a quote moved. Third, the venue graph over time, and whether it predicts who leads next. "
+             "Everything is in a public repo with tests, so the next team starts on the science, not the setup.")
 
-    # 9 close
+    # 11 summary
     s = prs.slides.add_slide(blank)
-    add_title(s, "Summary")
-    add_bullets(s, [
-        "Venue reaction latency on Databento data is measurable in microseconds: a few hundred for most pairs.",
-        f"It is {vmin:.0f}-{vmax:.0f}% slower in volatile seconds, on every day and clock we tested.",
-        "IEX's speed bump and Cboe's co-located venues show up clearly in the data.",
-        "With one more semester we can put intervals and order-level evidence behind it.",
+    chrome(s, 11, "Sam", "Summary")
+    callout(s, Inches(0.6), Inches(1.5), "~300 µs", "median venue-to-venue reaction")
+    callout(s, Inches(4.75), Inches(1.5), f"+{vmin:.0f}-{vmax:.0f}%", "slower in volatile seconds")
+    callout(s, Inches(8.9), Inches(1.5), "57 tests", "plus an independent recomputation")
+    bullets(s, [
+        "Venue reaction on Databento data is measurable in microseconds, and the venues' structure shows up clearly: "
+        "IEX's speed bump, Cboe's twin venues, Nasdaq's lead in everyday moves.",
+        "With one more semester: confidence intervals, order-level evidence and the venue graph over time.",
         "**Thank you to Eric Duncan and Databento, and to Professor Robbins. Questions?",
-    ], Inches(0.6), Inches(1.6), Inches(12.1), Inches(5.0), size=20)
-    footer(s, 9, "Sam")
-    notes(s, "SAM (0:45). Read the four lines. Thank Eric and Databento for the data access, and Professor Robbins. "
-             "Open for questions. Backup answers: three days is not enough, that's why next semester starts with "
-             "intervals. Moved first is not causation. 70-76% censored at 10 ms is the first thing to test. The "
-             "clocks disagree because ts_recv includes the network path to Databento.")
+    ], Inches(0.6), Inches(3.6), Inches(12.1), Inches(3.3), size=18)
+    notes(s, "SAM (0:45). Three numbers: about 300 microseconds, 12 to 22 percent slower when volatile, and checks "
+             "we trust. Thank Eric and Databento for the data, and Professor Robbins. Questions.")
+
+    # 12 backup
+    s = prs.slides.add_slide(blank)
+    chrome(s, 12, "Backup", "Backup: hard questions")
+    bullets(s, [
+        "**Is three days enough?  No. That is why next semester starts with many more days and bootstrap intervals.",
+        "**Does 'moved first' mean caused?  No. It is ordering, not causation; a follower may react to its own order flow.",
+        "**Why are 70-76% of cases censored at 10 ms?  Many followers never reach the exact price; a longer horizon is the first test.",
+        "**Why do the two clocks disagree?  Databento's clock adds each feed's network path; exchange clocks are not perfectly synchronized.",
+        "**Is it volatility or volume?  Our split can't separate them yet; volume-matched seconds are the next check.",
+        "**Why fund another semester?  The pipeline exists and is tested; new students start on the science, not the setup.",
+    ], Inches(0.6), Inches(1.4), Inches(12.1), Inches(5.6), size=15)
+    notes(s, "Not presented. For Q&A.")
 
     out = OUT / "p113_final_presentation.pptx"
     prs.save(out)
-    print(out, f"volatility range {vmin:.1f}-{vmax:.1f}%")
+    print(out, f"volatility {vmin:.1f}-{vmax:.1f}%")
 
 
 if __name__ == "__main__":
