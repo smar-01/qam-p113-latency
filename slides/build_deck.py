@@ -113,15 +113,17 @@ def fig_network():
             if d[i, k] < edge_us:
                 ax.plot(*xy[[i, k]].T, color="#4C72B0", lw=float(np.clip(3000 / d[i, k], 1.5, 16)),
                         alpha=0.6, zorder=1, solid_capstyle="round")
-                mid = xy[[i, k]].mean(axis=0) * (0.82 if abs(i - k) not in (1, n - 1) else 1)
-                ax.text(*mid, f"{d[i, k]:.0f} µs", fontsize=9, color="#1f3b63", ha="center", va="center",
+                adjacent = abs(i - k) in (1, n - 1)
+                f = 0.5 if adjacent else 0.3  # long diagonals cross at the centre: label nearer the end
+                pos = xy[i] * (1 - f) + xy[k] * f
+                ax.text(*pos, f"{d[i, k]:.0f} µs", fontsize=9, color="#1f3b63", ha="center", va="center",
                         bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.9), zorder=2)
     for i, name in enumerate(order):
         ax.scatter(*xy[i], s=5000 * share[name], color="#DD8452", edgecolor="#142B4C", lw=1.5, zorder=3)
-        ax.text(*(xy[i] * 1.27), f"{NAMES[name]}\nmoves first {share[name]:.2f}", ha="center", va="center",
+        ax.text(*(xy[i] * 1.5), f"{NAMES[name]}\nmoves first {share[name]:.2f}", ha="center", va="center",
                 fontsize=10, fontweight="bold", color="#142B4C", zorder=4)
-    ax.set_xlim(-1.6, 1.6)
-    ax.set_ylim(-1.5, 1.5)
+    ax.set_xlim(-2.0, 2.0)
+    ax.set_ylim(-1.75, 1.75)
     ax.set_aspect("equal")
     ax.axis("off")
     fig.tight_layout()
@@ -354,14 +356,14 @@ def main():
     pic(s, net_png, Inches(0.5), Inches(1.4), h=Inches(5.6))
     bullets(s, [
         "The two Cboe venues are one tight pair: 30 µs.",
-        "Nasdaq connects to every venue except NYSE: Nasdaq-NYSE averages 476 µs, the slowest pair outside IEX.",
+        "Nasdaq links fast to Arca and both Cboe venues, but not to NYSE: Nasdaq-NYSE averages 477 µs, the slowest pair outside IEX.",
         "IEX has no fast link at all: its speed bump cuts it out of the network.",
         "This is the graph view Professor Robbins asked for. Next: directed edges, and whether the network rewires in volatile seconds.",
     ], Inches(7.4), Inches(1.7), Inches(5.6), Inches(5.0), size=15)
     notes(s, "SAM (1:30). Professor Robbins asked us to think about graph theory, so here is a first pass. Each "
              "venue is a node; a line joins two venues that react to each other in under 350 microseconds on "
              "average, thicker means faster, and bigger dots move first more often. Three things: the two Cboe "
-             "venues are one tight pair at 30 microseconds; Nasdaq is linked to everyone except NYSE, and that "
+             "venues are one tight pair at 30 microseconds; Nasdaq links fast to Arca and both Cboe venues but not to NYSE, and that "
              "Nasdaq-NYSE pair is surprisingly slow; and IEX has no fast links at all because of its speed bump. "
              "Next we make the edges directed and ask whether the network rewires when volatility rises. "
              "Marilyn, next semester.")
