@@ -38,8 +38,9 @@ plt.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False, "ax
 def fig_volatility():
     df = pd.read_csv(ROOT / "results" / "rth_regimes.csv")
     df = df[df["cut"] == "all regular hours"].copy()
-    df["label"] = df["day"].str[5:].str.replace("-", "/") + "\n" + df["clock"].map(
-        {"ts_recv": "Databento clock", "ts_event": "exchange clock"})
+    df["label"] = (df["day"].str[5:].str.replace("-", "/") + "\n" + df["clock"].map(
+        {"ts_recv": "Databento clock", "ts_event": "exchange clock"}) + "\n"
+        + df["pairs_slower_in_volatile"] + " pairs slower")
     df["pct"] = (df["volatile_us"] / df["calm_us"] - 1) * 100
     fig, ax = plt.subplots(figsize=(10, 4.8), dpi=200)
     x = np.arange(len(df))
@@ -47,7 +48,6 @@ def fig_volatility():
     ax.bar(x + 0.2, df["volatile_us"], 0.4, label="volatile seconds (top quarter)", color="#DD8452")
     for i, (_, r) in enumerate(df.iterrows()):
         ax.text(i + 0.2, r["volatile_us"] + 8, f"+{r['pct']:.0f}%", ha="center", fontsize=11, fontweight="bold")
-        ax.text(i, -62, f"{r['pairs_slower_in_volatile']} pairs slower", ha="center", fontsize=8, color="#555")
     ax.set_xticks(x)
     ax.set_xticklabels(df["label"], fontsize=9)
     ax.set_ylabel("median of 30 venue-pair medians (µs)")
@@ -311,7 +311,7 @@ def main():
 
     # 7 META
     s = prs.slides.add_slide(blank)
-    chrome(s, 7, "Marilyn", "Event study: META around the Muse launch, across all 14 lit venues",
+    chrome(s, 7, "Marilyn", "Event study: META around the Muse launch, across 14 venues",
            "9/9 regular hours · 1.76M quote updates · 20 big moves (10+ bps within 10 s)")
     pic(s, MM / "nbbo_time_share_2026-09-09_rth.png", Inches(0.4), Inches(1.5), w=Inches(7.5))
     bullets(s, [
@@ -321,8 +321,8 @@ def main():
         "Over the whole session, among the 7 tight-spread venues, Nasdaq moves first most often (share 0.64, exchange clock).",
         "Combined best bid/offer locked or crossed only 0.014% of the session.",
     ], Inches(8.1), Inches(1.6), Inches(4.9), Inches(5.3), size=14)
-    notes(s, "MARILYN (3:00). We took one news day, META on 9/9 around the Muse launch, and widened to all 14 lit "
-             "venues Databento carries. This chart is how much of the time each venue is quoting the best price. "
+    notes(s, "MARILYN (3:00). We took one news day, META on 9/9 around the Muse launch, and widened to 14 "
+             "venues in Databento's feed. This chart is how much of the time each venue is quoting the best price. "
              "Nasdaq is there about 70 percent of the session. During the 20 biggest moves, in orange, the big "
              "venues' shares fall: liquidity thins exactly when prices jump. The surprise is who gets to the new "
              "price first in a big move: NYSE 35 percent of the time, MIAX Pearl 30, BZX 20, and Nasdaq never, "
