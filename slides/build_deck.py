@@ -72,7 +72,7 @@ def fig_race():
     fig, ax = plt.subplots(figsize=(11, 4.6), dpi=200)
     for row, v in enumerate(order):
         y = len(order) - 1 - row
-        before = q[(q.venue == v) & (q.us < arrive[v])]
+        before = q[(q.venue == v) & (q.us < arrive[v] - 0.5)]  # arrival times are rounded to 0.1 µs
         old = round(float(before[side].iloc[-1]), 2) if len(before) else None
         ax.barh(y, arrive[v] - x0, left=x0, height=0.5, color="#C9CED6")
         ax.barh(y, x1 - arrive[v], left=arrive[v], height=0.5, color="#DD8452" if v != info["leader"] else "#142B4C")
