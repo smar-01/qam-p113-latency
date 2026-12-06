@@ -97,35 +97,31 @@ def fig_race():
 
 
 def fig_network():
-    """Classical MDS of the symmetric latency matrix: venues that react to each other quickly sit close."""
+    """Venues as nodes; an edge joins two venues whose average two-way median reaction is under EDGE_US."""
+    edge_us = 350
     m = pd.read_csv(DAY / "latency_matrix_ts_event.csv", index_col=0)
-    v = list(m.index)
-    a = m.loc[v, v].to_numpy(float)
-    d = np.where(np.isnan(a), a.T, a)
-    d = (d + d.T) / 2
-    np.fill_diagonal(d, 0)
-    n = len(v)
-    j = np.eye(n) - 1 / n
-    b = -0.5 * j @ (d ** 2) @ j
-    w, vec = np.linalg.eigh(b)
-    idx = np.argsort(w)[::-1][:2]
-    xy = vec[:, idx] * np.sqrt(np.maximum(w[idx], 0))
+    order = ["XNAS", "ARCX", "XNYS", "IEXG", "EDGX", "BATS"]
+    a = m.loc[order, order].to_numpy(float)
+    d = (np.where(np.isnan(a), a.T, a) + np.where(np.isnan(a.T), a, a.T)) / 2
+    n = len(order)
+    ang = np.pi / 2 - np.arange(n) * 2 * np.pi / n
+    xy = np.c_[np.cos(ang), np.sin(ang)]
     share = pd.read_csv(DAY / "leadership_share_ts_event.csv", index_col=0)["leadership_share"]
-    fig, ax = plt.subplots(figsize=(8, 6), dpi=200)
+    fig, ax = plt.subplots(figsize=(7.5, 6.5), dpi=200)
     for i in range(n):
         for k in range(i + 1, n):
-            if d[i, k] < 320:
-                ax.plot(*xy[[i, k]].T, color="#4C72B0", lw=7 * 120 / d[i, k], alpha=0.55, zorder=1)
-                mid = xy[[i, k]].mean(axis=0)
-                ax.text(*mid, f"{d[i, k]:.0f}", fontsize=8, color="#1f3b63", ha="center", va="center",
-                        bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.85), zorder=2)
-    for i, name in enumerate(v):
-        ax.scatter(*xy[i], s=3500 * share[name], color="#DD8452", edgecolor="#142B4C", lw=1.5, zorder=3)
-        ax.text(xy[i, 0], xy[i, 1] - 0.0, NAMES[name], ha="center", va="center", fontsize=10,
-                fontweight="bold", zorder=4)
-    pad = 60
-    ax.set_xlim(xy[:, 0].min() - pad * 2, xy[:, 0].max() + pad * 2)
-    ax.set_ylim(xy[:, 1].min() - pad * 1.5, xy[:, 1].max() + pad * 1.5)
+            if d[i, k] < edge_us:
+                ax.plot(*xy[[i, k]].T, color="#4C72B0", lw=float(np.clip(3000 / d[i, k], 1.5, 16)),
+                        alpha=0.6, zorder=1, solid_capstyle="round")
+                mid = xy[[i, k]].mean(axis=0) * (0.82 if abs(i - k) not in (1, n - 1) else 1)
+                ax.text(*mid, f"{d[i, k]:.0f} µs", fontsize=9, color="#1f3b63", ha="center", va="center",
+                        bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.9), zorder=2)
+    for i, name in enumerate(order):
+        ax.scatter(*xy[i], s=5000 * share[name], color="#DD8452", edgecolor="#142B4C", lw=1.5, zorder=3)
+        ax.text(*(xy[i] * 1.27), f"{NAMES[name]}\nmoves first {share[name]:.2f}", ha="center", va="center",
+                fontsize=10, fontweight="bold", color="#142B4C", zorder=4)
+    ax.set_xlim(-1.6, 1.6)
+    ax.set_ylim(-1.5, 1.5)
     ax.set_aspect("equal")
     ax.axis("off")
     fig.tight_layout()
