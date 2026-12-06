@@ -348,20 +348,23 @@ def main():
 
     # 9 network
     s = prs.slides.add_slide(blank)
-    chrome(s, 9, "Sam", "A first graph view: the venue latency map",
-           "Venues placed so that distance ≈ average reaction latency (10/15, exchange clock); "
-           "dot size = how often the venue moves first; lines = pairs under 320 µs")
-    pic(s, net_png, Inches(0.4), Inches(1.45), h=Inches(5.5))
+    chrome(s, 9, "Sam", "A first graph view: the venue network",
+           "10/15, exchange clock. A line joins two venues whose average two-way reaction is under 350 µs "
+           "(thicker = faster); dot size = leadership share")
+    pic(s, net_png, Inches(0.5), Inches(1.4), h=Inches(5.6))
     bullets(s, [
-        "The two Cboe venues sit on top of each other; Nasdaq, Arca and NYSE form the core; IEX is out on its own.",
-        "This is the graph Professor Robbins asked for: venues as nodes, reaction speed as edges.",
-        "Next: directed edges, a separate graph for calm and volatile seconds, and which edges change.",
-    ], Inches(7.9), Inches(1.7), Inches(5.0), Inches(5.0), size=15)
-    notes(s, "SAM (1:30). Professor Robbins asked us to think about graph theory. This is a first pass: each venue "
-             "is a node, and we place them so the distance between two venues matches how fast they react to each "
-             "other. Bigger dots move first more often. The two Cboe venues are almost the same point, Nasdaq, Arca "
-             "and NYSE form the core, and IEX sits alone because of its speed bump. The next step is directed edges "
-             "and comparing the graph in calm and volatile seconds. Marilyn, next semester.")
+        "The two Cboe venues are one tight pair: 30 µs.",
+        "Nasdaq connects to every venue except NYSE: Nasdaq-NYSE averages 476 µs, the slowest pair outside IEX.",
+        "IEX has no fast link at all: its speed bump cuts it out of the network.",
+        "This is the graph view Professor Robbins asked for. Next: directed edges, and whether the network rewires in volatile seconds.",
+    ], Inches(7.4), Inches(1.7), Inches(5.6), Inches(5.0), size=15)
+    notes(s, "SAM (1:30). Professor Robbins asked us to think about graph theory, so here is a first pass. Each "
+             "venue is a node; a line joins two venues that react to each other in under 350 microseconds on "
+             "average, thicker means faster, and bigger dots move first more often. Three things: the two Cboe "
+             "venues are one tight pair at 30 microseconds; Nasdaq is linked to everyone except NYSE, and that "
+             "Nasdaq-NYSE pair is surprisingly slow; and IEX has no fast links at all because of its speed bump. "
+             "Next we make the edges directed and ask whether the network rewires when volatility rises. "
+             "Marilyn, next semester.")
 
     # 10 next semester
     s = prs.slides.add_slide(blank)
