@@ -286,7 +286,7 @@ def main():
              "500 microseconds. Two patterns: the two Cboe exchanges, BZX and EDGX, react to each other in 16 and 43 "
              "microseconds here. And the IEX row is dark: when IEX moves first the others take about a millisecond "
              "to match, which fits IEX's 350-microsecond speed bump. On the exchange clock, Nasdaq is the venue "
-             "that moves first most often, about 70 percent of the time it's involved.")
+             "that moves first most often: its leadership share is about 0.7 on every day.")
 
     # 6 volatility
     s = prs.slides.add_slide(blank)
