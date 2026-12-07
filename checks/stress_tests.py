@@ -362,7 +362,7 @@ def summary(ef, K, bic, agree):
         f"- B4 at least half survives the traffic control: {b4}/6 -> {'PASS' if b4 >= 5 else 'FAIL'}",
         f"- B5 HMM high state on held-out {TEST}: {b5}/2 clocks -> {'PASS' if b5 == 2 else 'FAIL'}"
         f" (K={K}, BIC {', '.join(f'K={k}: {v:,.0f}' for k, v in bic.items())})", "",
-        "## Effects", "", ef.round(4).to_markdown(index=False), "",
+        "## Effects", "", ef.round(4).to_string(index=False), "",
         "## HMM per day", "", json.dumps(agree, indent=2)]
     (RES / "SUMMARY.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines[:9]))
