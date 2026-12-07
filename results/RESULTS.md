@@ -79,3 +79,24 @@ Corrected claims: Finding 1 is conditional on a match ("when a venue follows, it
 Venue network by regime (`checks/network_regimes.py`, `results/network_regimes_*.csv`): on 10/15 (exchange clock) 9 venue pairs react to each other in under 350 µs in calm seconds, 5 in volatile ones. NYSE loses all its fast links; leadership shares barely move (Nasdaq 0.68 in both).
 
 A multi-day run on about 40 more days (9/21 to 11/13) is in `checks/more_days.py` and `checks/multiday.py`, with its own bars written before any new day was processed. Raw and derived files are on accela at `W:\fordham_p113\`. Results: `results/more_days/`.
+
+## Multi-day test, 31 new days (run 2026-12-07)
+
+Same pipeline on 31 more trading days, 9/21 to 11/4, plus the 3 original days (34 in all). Bars M1-M6 were written in the `checks/multiday.py` docstring before any new day was processed. Intervals are 90% day-bootstrap intervals (5,000 draws) over the 31 new days. Volatile = top quarter of each symbol's regular-hours seconds by trailing 5-minute realized volatility, labelled from the Databento clock, as in the stress tests. Per-day table: `results/more_days/MULTIDAY.md`; bars: `results/more_days/multiday_bars.csv`; figure: `slides/fig_multiday.png`.
+
+| bar | exchange clock | Databento clock | verdict |
+|---|---|---|---|
+| M1 matched reactions slower in volatile seconds (80%+ of days above 1, interval above 0) | +16.2% [+14.4, +18.0], 100% of days | +14.9% [+13.2, +16.7], 100% | PASS |
+| M2 same comparison within traffic deciles (interval above 0) | +5.4% [+4.0, +7.0] | +4.6% [+3.3, +5.9] | PASS: about a third survives traffic |
+| M3 restricted mean wait to 10 ms, misses counted (interval excludes 0) | -1.4% [-2.0, -0.8] | -1.3% [-2.0, -0.7] | finding: the average wait is slightly shorter |
+| M4 HMM frozen on 8/4 and 10/13, high state slower (80%+ of days, interval above 0) | +3.9% [+1.7, +6.1], 68% of days | -0.7% [-3.2, +1.9], 52% | FAIL: dropped |
+| M5 SPY day volatility vs day median latency, Spearman, permutation p < 0.05 (34 days) | +0.52, p 0.002 | | finding: wider days are slower days |
+| M6 Nasdaq top leader on 90%+ of days (34 days) | 100%, leadership share 0.64-0.71 | (BATS or EDGX lead on this clock) | PASS |
+
+Matched within 10 ms: 24-33% of eligible moves per day. Median pair latency 222-392 µs on the exchange clock.
+
+What changed from the 3-day results: the traffic-matched effect is small but now clearly above zero; "a wider day is not a slower day" (3 days) reverses with 34 days; the HMM does not carry over.
+
+Reproduction: the current code with the realized-vol age rule off (`max_age_ms=None`) gives the original 3 days' effects exactly (8/4, 10/13, 10/15 on both clocks match `results/stress/effects.csv`). The 250 ms age rule had left every regular-hours second without a volatility value (issue #8). The per-symbol loader added for 11-05 (51M quotes) gives identical volatility files and count arrays on 10/12.
+
+Not yet included: 11/5 to 11/13 (7 days). 11/5 ran out of memory under the old loader; the rerun with the per-symbol loader is in `results/more_days/STATUS.md`.
