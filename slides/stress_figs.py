@@ -166,12 +166,12 @@ def multiday(clock="ts_event"):
     ax.scatter(x, (d.traffic_matched_ratio - 1) * 100, s=40, marker="D", facecolor="none", edgecolor=INK, lw=1.4,
                zorder=3, label="same comparison at equal quote traffic")
     for i in np.flatnonzero(~d.new_day.to_numpy()):
-        ax.axvspan(i - 0.45, i + 0.45, color="#E9E1D0", zorder=0)
+        ax.axvspan(x[i] - 0.45, x[i] + 0.45, color="#E9E1D0", zorder=0)
     months = d.day.str[5:7].to_numpy()
     ticks = [i for i in range(len(d)) if i == 0 or months[i] != months[i - 1]]
-    ax.set_xticks(ticks)
+    ax.set_xticks(x[ticks])
     ax.set_xticklabels([f"{pd.Timestamp(d.day[i]):%b} {pd.Timestamp(d.day[i]).day}" for i in ticks], fontsize=11)
-    ax.set_xlim(-0.8, len(d) - 0.2)
+    ax.set_xlim(x[0] - 0.8, x[-1] + 0.8)
     ax.set_ylabel("% slower in volatile seconds", fontsize=12)
     ax.set_title(f"Each trading day ({len(d)} days; shaded = the 3 original days)", fontsize=13, fontweight="bold",
                  loc="left")
