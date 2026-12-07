@@ -18,6 +18,7 @@ The 3 original days are rerun first on the same code so every day in the multi-d
 Run:  C:/fordham-s4-classes/venvs/p113/Scripts/python.exe checks/more_days.py --deadline "2026-12-07 13:00"
 """
 import argparse
+import gc
 import json
 import shutil
 import sys
