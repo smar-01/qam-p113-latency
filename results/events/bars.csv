@@ -1,0 +1,11 @@
+bar,clock,n_events,value,verdict
+B1 big-move windows slower than rest of day,ts_recv,13,"+21.0% [+14.6, +28.2], 100% of events > 0",PASS
+B2 event days slower than control days,ts_recv,13,"+13.8% [+2.7, +26.4]",PASS
+"B3 match rate within 10 ms, event minus control (finding)",ts_recv,13,"+2.2 pts [-1.4, +5.0]",no clear difference
+B1 big-move windows slower than rest of day,ts_event,13,"+22.3% [+14.7, +30.7], 85% of events > 0",PASS
+B2 event days slower than control days,ts_event,13,"+7.3% [-1.2, +17.1]",FAIL
+"B3 match rate within 10 ms, event minus control (finding)",ts_event,13,"+2.6 pts [-0.6, +5.3]",no clear difference
+"B4 XNAS top core leader, Nasdaq-listed (ts_event)",ts_event,11,100% of 11 event days,PASS
+B4 leader for NYSE-listed (descriptive),ts_event,2,"IBM 2026-07-14: BATS (XNYS 0.54, XNAS 0.50); DKS 2026-08-25: XNAS (XNYS 0.56, XNAS 0.57)",descriptive: too few events
+B5 leadership ranking agrees across clocks (rho >= 0.6),both,38,"95% of 38 ticker-days, median rho 0.91",PASS
+B6 first-to-halfway venue stable over grid; B1 holds at 10/50/250 ms,both,13,stable on 0% of day-clocks; ratio > 1 at all horizons on 81%,FAIL
