@@ -61,18 +61,14 @@ Three directions for next semester, each with its test written down first, as we
 
 For Databento, what this semester bought: a tested, public pipeline on its own data, started from zero, run on 38 trading days and 14 news events, with the bars written before every run and the original results reproduced exactly. What is still open: the day-level tests cover three symbols; about two thirds of leader moves are never matched within 10 milliseconds, which a longer horizon or order-level data would address; after-hours releases are too thin to time from quotes alone; and our heaviest day still needs a lighter path through the code. What we would ask of Databento: data for a full year, more symbols and market-by-order; Eric’s choice of which direction comes first; and a public write-up that credits Databento’s data.
 
-## 15. How this relates to the course and the book (Sam, 1:00)
+## 15. What we found, in three numbers (Sam, 0:30)
 
-Last, how this ties to the course and Professor Robbins’ book. The book warns that a time stamp is often when the data arrived, not when it happened, which is why we keep two clocks. It says top-of-book data has no depth and mixes venues; that mix is exactly what we measure, and depth is next semester. Theory before statistics and counting your trials is why every bar was written before the run, and the multiple-testing correction is in our placebo. The book suggests hidden Markov models for regimes; we tried one and it failed out of sample, so we kept the simple cut. Serial correlation is why we test on whole unseen days and resample whole days. Prediction is not causation, so we ran placebos and compared at equal traffic. Synthetic data with planted delays tests the code. And the one thing the book covers that we did not: what this latency costs in execution. That is a natural next step.
+Three numbers: about 300 microseconds when a venue follows; 17 percent slower when volatile, on every one of 35 new days, two thirds of it from traffic; and five of six bars set before the run were met, with the failure reported. In one semester we showed venue timing in Databento’s data can be measured and tested in advance; with one more, it can become a reference the market reads. Last, how this ties to the course.
 
-## 16. Three numbers (Sam, 0:30)
+## 16. How this relates to the course and the book (Sam, 1:00)
 
-Three numbers: about 300 microseconds when a venue follows; 17 percent slower when volatile, on every one of 35 new days, two thirds of it from traffic; and five of six bars set before the run were met, with the failure reported. In one semester we showed venue timing in Databento’s data can be measured and tested in advance; with one more, it can become a reference the market reads. Thank you to Eric and Databento, and to Professor Robbins. Questions.
+How this ties to the course and Professor Robbins’ book. The book warns that a time stamp is often when the data arrived, not when it happened, which is why we keep two clocks. It says top-of-book data has no depth and mixes venues; that mix is exactly what we measure, and depth is next semester. Theory before statistics and counting your trials is why every bar was written before the run, and the multiple-testing correction is in our placebo. The book suggests hidden Markov models for regimes; we tried one and it failed out of sample, so we kept the simple cut. Serial correlation is why we test on whole unseen days and resample whole days. Prediction is not causation, so we ran placebos and compared at equal traffic. Synthetic data with planted delays tests the code. Thank you to Eric and Databento, and to Professor Robbins. We are happy to take questions.
 
-## 17. Hard questions (backup)
-
-Not presented. For questions.
-
-## 18. A hidden Markov model, on a day it never saw (backup)
+## 17. Answers ready for likely questions (backup)
 
 Not presented. For questions.
