@@ -7,61 +7,120 @@ Planned: 17:30 total; Marilyn 5:40, Macdonald 5:15, Sam 6:35. Split set by Sam o
 
 ## 1. How fast does a price move travel across US stock exchanges? (Marilyn, 0:30)
 
-• Hi everyone, I'm Marilyn, and this is Sam and Macdonald. We're p113, and our sponsor is Databento.• Our question is simple: when a stock's price changes on one exchange, how long until the other exchanges show it?• And does that get slower when the market gets busy?
+• Hi everyone, I'm Marilyn, and this is Sam and Macdonald. We're p113, and our sponsor is Databento.
+• Our question is simple: when a stock's price changes on one exchange, how long until the other exchanges show it?
+• And does that get slower when the market gets busy?
 
 ## 2. When one exchange moves its price, how long until the others follow? (Marilyn, 0:50)
 
-• Databento records every US exchange feed, with really precise timestamps.• At our kickoff on October 5th, Eric asked us two things: how fast does information move between venues, and does volatility change that?• We started from scratch. The data pull, the method, the tests: we built all of it this semester.• Let me walk you through the data and how we measure it.
+• Databento records every US exchange feed, with really precise timestamps.
+• At our kickoff on October 5th, Eric asked us two things: how fast does information move between venues, and does volatility change that?
+• We started from scratch. The data pull, the method, the tests: we built all of it this semester.
+• Let me walk you through the data and how we measure it.
 
 ## 3. Every top-of-book change, on six venues, timed two ways (Marilyn, 0:50)
 
-• We use top-of-book quotes, so the best bid and ask, for Apple, Microsoft and SPY on six exchanges.• We started with three days we picked on purpose: the widest SPY day, a middle one and the narrowest, between August and October.• Later we added 35 more days and 14 news events to test what we found.• Every quote has two timestamps: when the exchange says it happened, and when Databento got it. Neither one is perfect, so we use both.• Next, exactly what we count as a move.
+• We use top-of-book quotes, so the best bid and ask, for Apple, Microsoft and SPY on six exchanges.
+• We started with three days we picked on purpose: the widest SPY day, a middle one and the narrowest, between August and October.
+• Later we added 35 more days and 14 news events to test what we found.
+• Every quote has two timestamps: when the exchange says it happened, and when Databento got it. Neither one is perfect, so we use both.
+• Next, exactly what we count as a move.
 
 ## 4. What counts as a move, and why we count it that way (Marilyn, 1:15)
 
-• A move is simple: one venue changes its best bid or ask to a new price.• Then we look at every other venue. If it's already at that price, it didn't react to anything, so we drop it.• If not, the latency is how long it takes to get to that price. Over 10 milliseconds we call it a miss, and we keep the misses.• Volatile means the top quarter of seconds by five-minute realized volatility, and we fixed that cut before we ran anything.• We compare in logs, because a few really long waits would swamp a plain average. And every result has to hold on both clocks.• Here's what one of these moves actually looks like.
+• A move is simple: one venue changes its best bid or ask to a new price.
+• Then we look at every other venue. If it's already at that price, it didn't react to anything, so we drop it.
+• If not, the latency is how long it takes to get to that price. Over 10 milliseconds we call it a miss, and we keep the misses.
+• Volatile means the top quarter of seconds by five-minute realized volatility, and we fixed that cut before we ran anything.
+• We compare in logs, because a few really long waits would swamp a plain average. And every result has to hold on both clocks.
+• Here's what one of these moves actually looks like.
 
 ## 5. Nasdaq moves first; the others follow within 0.6 ms (Marilyn, 1:00)
 
-• Here's one real event. We picked a typical one, not the most dramatic.• At 12:53, Nasdaq's best ask for Apple drops one cent.• Arca follows in 245 microseconds, the two Cboe venues at about 272 and 293, NYSE at 479, and IEX comes in last at 579.• For scale, a blink is about 100,000 microseconds. Now we do this millions of times.
+• Here's one real event. We picked a typical one, not the most dramatic.
+• At 12:53, Nasdaq's best ask for Apple drops one cent.
+• Arca follows in 245 microseconds, the two Cboe venues at about 272 and 293, NYSE at 479, and IEX comes in last at 579.
+• For scale, a blink is about 100,000 microseconds. Now we do this millions of times.
 • Macdonald's going to show you what we found.
 
 ## 6. When a venue follows, it takes a few hundred microseconds (Macdonald, 1:15)
 
-• Rows are the venue that moved first, columns are the venue reacting.• When a venue does react within 10 milliseconds, most pairs take 200 to 500 microseconds.• Two things jump out: the two Cboe exchanges react to each other in tens of microseconds, and IEX is the slow one, which fits its 350-microsecond speed bump.• On the exchange clock, Nasdaq moves first most often, about 70 percent of the time, every day.• Notice I said 'when it reacts'. The next slide shows why that matters.
+• Rows are the venue that moved first, columns are the venue reacting.
+• When a venue does react within 10 milliseconds, most pairs take 200 to 500 microseconds.
+• Two things jump out: the two Cboe exchanges react to each other in tens of microseconds, and IEX is the slow one, which fits its 350-microsecond speed bump.
+• On the exchange clock, Nasdaq moves first most often, about 70 percent of the time, every day.
+• Notice I said 'when it reacts'. The next slide shows why that matters.
 
 ## 7. Most leader moves are never matched within 10 ms (Macdonald, 1:00)
 
-• This time we count every leader move, including the ones nobody matched.• Only about 30 percent get matched within 10 milliseconds. For the rest, the price moves on before the follower gets there.• The Cboe twins are the exception: a fifth of their moves are matched within 10 microseconds.• And see how the orange line, volatile seconds, sits right on top of the blue one? Keep that in mind for finding 2.
+• This time we count every leader move, including the ones nobody matched.
+• Only about 30 percent get matched within 10 milliseconds. For the rest, the price moves on before the follower gets there.
+• The Cboe twins are the exception: a fifth of their moves are matched within 10 microseconds.
+• And see how the orange line, volatile seconds, sits right on top of the blue one? Keep that in mind for finding 2.
 
 ## 8. Slower when volatile, but mostly because it is busy (Macdonald, 1:45)
 
-• Our second finding: when a venue does react, it's 16 to 21 percent slower in volatile seconds.• Then we tried to break it, and we wrote the pass and fail bars into the code before running anything.• It's not chance: the bootstrap intervals stay above zero every day, and none of 200 placebo shifts comes close.• But it's mostly traffic. Volatile seconds have about two and a half times the quote updates, and at the same traffic only 2 to 6 percent is left.• So the honest version is: busy markets slow down the reactions that do happen.
+• Our second finding: when a venue does react, it's 16 to 21 percent slower in volatile seconds.
+• Then we tried to break it, and we wrote the pass and fail bars into the code before running anything.
+• It's not chance: the bootstrap intervals stay above zero every day, and none of 200 placebo shifts comes close.
+• But it's mostly traffic. Volatile seconds have about two and a half times the quote updates, and at the same traffic only 2 to 6 percent is left.
+• So the honest version is: busy markets slow down the reactions that do happen.
 
 ## 9. Slower on every new day; a third is beyond traffic (Macdonald, 1:15)
 
-• Three days wasn't enough, so we pulled 35 more trading days, late September to mid November, and wrote the bars down before running them.• Each dot is a day. Reactions are slower in volatile seconds on every single new day, about 17 percent.• At equal traffic about 6 percent survives. So about a third of the effect isn't just traffic, and with this many days it's clearly real.• Across days, wider days are slower days, and Nasdaq moves first on all 38.• We also tried a hidden Markov model to pick the regimes for us. It missed its bar on the new days, so we dropped it.
+• Three days wasn't enough, so we pulled 35 more trading days, late September to mid November, and wrote the bars down before running them.
+• Each dot is a day. Reactions are slower in volatile seconds on every single new day, about 17 percent.
+• At equal traffic about 6 percent survives. So about a third of the effect isn't just traffic, and with this many days it's clearly real.
+• Across days, wider days are slower days, and Nasdaq moves first on all 38.
+• We also tried a hidden Markov model to pick the regimes for us. It missed its bar on the new days, so we dropped it.
 • Marilyn's going to show this as a network.
 
 ## 10. In volatile seconds the fast network thins out (Marilyn, 1:15)
 
-• Professor Robbins asked us to think in graphs. Each venue is a node, and a line means two venues react to each other in under 350 microseconds.• In calm seconds there are nine fast links. In volatile seconds there are five, and NYSE loses all of its fast links.• The leader doesn't change, though: Nasdaq still moves first about 68 percent of the time.• It's the same slowdown as finding 2, so it comes with the same traffic caveat.• Sam's going to take us through the news events.
+• Professor Robbins asked us to think in graphs. Each venue is a node, and a line means two venues react to each other in under 350 microseconds.
+• In calm seconds there are nine fast links. In volatile seconds there are five, and NYSE loses all of its fast links.
+• The leader doesn't change, though: Nasdaq still moves first about 68 percent of the time.
+• It's the same slowdown as finding 2, so it comes with the same traffic caveat.
+• Sam's going to take us through the news events.
 
 ## 11. Around news, the big-move minutes are a fifth slower (Sam, 2:00)
 
-• We wanted to go beyond our three symbols, so we looked at 14 news events in 9 stocks, from IBM's worst day in July to NVIDIA's CEO news in November.• Each event day is compared with a control day one week earlier, on all 14 venues, and again we wrote the bars down first.• On the left: in the minutes with the biggest price moves, reactions are about 21 percent slower than the rest of that day, on both clocks.• On the right: the whole news day against its control day isn't clearly slower. It passes on one clock but not the other, and a few events like NVIDIA carry it.• Nasdaq leads on all 11 Nasdaq-listed event days. But there's no stable first mover, and after-hours releases were too thin to time.• Next, how we checked all of this.
+• We wanted to go beyond our three symbols, so we looked at 14 news events in 9 stocks, from IBM's worst day in July to NVIDIA's CEO news in November.
+• Each event day is compared with a control day one week earlier, on all 14 venues, and again we wrote the bars down first.
+• On the left: in the minutes with the biggest price moves, reactions are about 21 percent slower than the rest of that day, on both clocks.
+• On the right: the whole news day against its control day isn't clearly slower. It passes on one clock but not the other, and a few events like NVIDIA carry it.
+• Nasdaq leads on all 11 Nasdaq-listed event days. But there's no stable first mover, and after-hours releases were too thin to time.
+• Next, how we checked all of this.
 
 ## 12. We set the bars first, and the main result cleared them (Sam, 1:10)
 
-• We didn't want a result that only works on the days we picked, so we wrote every pass and fail bar into the code before running anything.• The slowdown cleared the bootstrap and the placebo on every day and both clocks. None of 200 shuffled copies came close.• On 35 days we had never looked at, five of six bars were met, and reactions were slower in volatile seconds on every single one.• Even when volatile and calm seconds carry the same traffic, about a third of the slowdown is still there.• We also tried fancier tools, cross-correlation and a hidden Markov model. The simple rule we set in advance held up better on unseen days.• And it's all backed by 69 automated tests, including fake data with delays we plant and get back.• So here's where we take it next.
+• We didn't want a result that only works on the days we picked, so we wrote every pass and fail bar into the code before running anything.
+• The slowdown cleared the bootstrap and the placebo on every day and both clocks. None of 200 shuffled copies came close.
+• On 35 days we had never looked at, five of six bars were met, and reactions were slower in volatile seconds on every single one.
+• Even when volatile and calm seconds carry the same traffic, about a third of the slowdown is still there.
+• We also tried fancier tools, cross-correlation and a hidden Markov model. The simple rule we set in advance held up better on unseen days.
+• And it's all backed by 69 automated tests, including fake data with delays we plant and get back.
+• So here's where we take it next.
 
 ## 13. From three stocks to the whole market (Sam, 1:45)
 
-• What we built is a measuring tool, and three stocks is just where we pointed it first.• First, scale up: ten or more symbols over a full year, so this becomes a latency map of the whole market, not three names.• Second, market-by-order data, which Eric suggested. We know the big-move minutes are a fifth slower. Order-level data shows why: new orders, cancels or trades.• Third, turn the venue graph into a forecast: which venue leads next, on days it has never seen, scored against 'Nasdaq always leads'.• Each one comes with its test written down first, like everything this semester.• And the next team starts on research, not setup: the public repo has the data pull, the analysis and 69 tests.• From Databento we'd need a year of data on more symbols, market-by-order, and Eric's pick of direction, and we'd write it up publicly crediting the data.• So, to wrap up.
+• What we built is a measuring tool, and three stocks is just where we pointed it first.
+• First, scale up: ten or more symbols over a full year, so this becomes a latency map of the whole market, not three names.
+• Second, market-by-order data, which Eric suggested. We know the big-move minutes are a fifth slower. Order-level data shows why: new orders, cancels or trades.
+• Third, turn the venue graph into a forecast: which venue leads next, on days it has never seen, scored against 'Nasdaq always leads'.
+• Each one comes with its test written down first, like everything this semester.
+• And the next team starts on research, not setup: the public repo has the data pull, the analysis and 69 tests.
+• From Databento we'd need a year of data on more symbols, market-by-order, and Eric's pick of direction, and we'd write it up publicly crediting the data.
+• So, to wrap up.
 
 ## 14. Microseconds to cross the market, and slower when it matters (Sam, 0:40)
 
-• So, three numbers to take away.• About 300 microseconds: that's how long a venue takes to follow a price move, when it follows.• 17 percent slower when the market is volatile, on every one of 35 days we had never seen, and a third of that holds even at equal traffic.• And on 38 out of 38 days, Nasdaq moved first.• Starting from nothing, in one semester we built a microsecond map of how a price move travels across US exchanges, and it held up on data we had never seen.• With one more semester, it becomes a reference the market reads.
+• So, three numbers to take away.
+• About 300 microseconds: that's how long a venue takes to follow a price move, when it follows.
+• 17 percent slower when the market is volatile, on every one of 35 days we had never seen, and a third of that holds even at equal traffic.
+• And on 38 out of 38 days, Nasdaq moved first.
+• Starting from nothing, in one semester we built a microsecond map of how a price move travels across US exchanges, and it held up on data we had never seen.
+• With one more semester, it becomes a reference the market reads.
 
 ## 15. How this relates to the course and the book (Sam, 1:00)
 
