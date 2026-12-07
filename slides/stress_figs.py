@@ -199,7 +199,7 @@ def multiday(clock="ts_event"):
     bx.set_title(f"Bars set before the run ({int(b.n_days.iloc[0])} new days)", fontsize=13, fontweight="bold",
                  loc="left")
     bx.grid(axis="x", alpha=0.3)
-    fig.tight_layout()
+    fig.tight_layout(rect=[0, 0, 0.965, 1])  # room for the PASS/FAIL words right of the axes
     p = OUT / "fig_multiday.png"
     fig.savefig(p)
     plt.close(fig)
