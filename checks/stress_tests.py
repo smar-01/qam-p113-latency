@@ -106,7 +106,8 @@ def counts(day, clock, base=None, save=True):
     km = k & matched
     S = np.bincount((sym[km] * NP + p[km]) * NSEC + sec[km], weights=np.log(lat[km]),
                     minlength=3 * NP * NSEC).reshape(3, NP, NSEC).astype(np.float32)
-    np.savez_compressed(cache, H=H.astype(np.uint16) if H.max() < 65535 else H, S=S, M=M)
+    if save:
+        np.savez_compressed(cache, H=H.astype(np.uint16) if H.max() < 65535 else H, S=S, M=M)
     return H, S, M
 
 
