@@ -201,19 +201,18 @@ def fit_hmm(feats):
     mu, sdv = Xtr.mean(0), Xtr.std(0)
     Xz = (Xtr - mu) / sdv
     lengths = [len(x) for x in tr]
-    best = {}
+    best, bic = {}, {}
     for K in (2, 3):
         cands = []
         for seed in range(5):
             m = GaussianHMM(n_components=K, covariance_type="full", n_iter=200, tol=1e-3, random_state=seed)
             m.fit(Xz, lengths)
             cands.append((m.score(Xz, lengths), m))
-        ll, m = max(cands, key=lambda c: c[0])
-        npar = (K - 1) + K * (K - 1) + K * 2 + K * 3
-        best[K] = (ll - 0.5 * npar * np.log(len(Xz)) * 2 / 2, ll, m)  # store; BIC computed below
-    bic = {K: -2 * best[K][1] + ((K - 1) + K * (K - 1) + K * 5) * np.log(len(Xz)) for K in best}
+        ll, best[K] = max(cands, key=lambda c: c[0])
+        npar = (K - 1) + K * (K - 1) + K * 2 + K * 3  # start, transitions, means, full 2x2 covariances
+        bic[K] = -2 * ll + npar * np.log(len(Xz))
     K = min(bic, key=bic.get)
-    m = best[K][2]
+    m = best[K]
     high = int(np.argmax(m.means_[:, 0]))
     return m, mu, sdv, K, bic, high
 
