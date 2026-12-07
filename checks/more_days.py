@@ -85,7 +85,7 @@ def pull_day(day, client, max_cost, min_free_gb):
         return {"pulled": False, "why": f"{DATA.anchor} free {free:.0f} GB under {min_free_gb}"}
     nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     reqs = [pull.request_identity(d, "mbp-1", day, nxt, SYMS) for d in pull.DEFAULT_DATASETS]
-    cost = sum(client.metadata.get_cost(**r) for r in reqs)
+    cost = sum(retry(client.metadata.get_cost, **r) for r in reqs)
     if cost > max_cost:
         return {"pulled": False, "quote_usd": cost, "why": f"quote {cost:.2f} above {max_cost}"}
     for d, req in zip(pull.DEFAULT_DATASETS, reqs):
