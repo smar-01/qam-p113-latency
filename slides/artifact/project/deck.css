@@ -39,7 +39,7 @@ p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--soft); }
 .fig { background: #FFFDF8; border: 3px solid var(--ink); border-radius: 28px; padding: 16px; box-shadow: 8px 8px 0 var(--ink); }
 .fig img { display: block; object-fit: contain; }
 .pts { margin: 0; padding-left: 36px; }
-.pts li { font-size: 28px; line-height: 1.38; color: var(--soft); margin-bottom: 14px; }
+.pts li { font-size: var(--pts-size, 28px); line-height: var(--pts-lh, 1.38); color: var(--soft); margin-bottom: 14px; }
 .tag { display: inline-block; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 26px; font-weight: 500; background: var(--sky); color: var(--ink); border-radius: 999px; padding: 6px 22px; }
 .pop { animation: pop 500ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
 @keyframes pop { from { opacity: 0; transform: translate(0, 24px); } to { opacity: 1; transform: translate(0, 0); } }

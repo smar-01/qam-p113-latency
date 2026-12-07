@@ -19,13 +19,14 @@ def text(s):
 
 def main():
     order = json.loads((DECK / "deck.json").read_text(encoding="utf-8"))["order"]
-    rows, total, by = [], 0, {}
+    rows, total, by, appendix = [], 0, {}, False
     for k, sid in enumerate(order, 1):
         src = (DECK / "slides" / f"{sid}.html").read_text(encoding="utf-8")
         title = text(re.search(r"<h([12])[^>]*>(.*?)</h\1>", src, re.S).group(2))
         aside = re.search(r"<aside>(.*?)</aside>", src, re.S)
         m = re.match(r"\s*([A-Z]+) \((\d+):(\d\d)\)\.\s*(.*)", text(aside.group(1)) if aside else "", re.S)
-        if not m:
+        appendix = appendix or sid == "backup"  # 12-07: slides after the backup slide are appendix, not timed
+        if not m or appendix:
             rows.append(f"## {k}. {title} (backup)\n\nNot presented. For questions.\n")
             continue
         who, sec, body = m.group(1).title(), int(m.group(2)) * 60 + int(m.group(3)), m.group(4)

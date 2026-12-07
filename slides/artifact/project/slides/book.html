@@ -1,0 +1,18 @@
+<section id="book">
+<p class="eyebrow">Course and book</p>
+<h2>How this relates to the course and the book</h2>
+<table style="margin-top:22px; font-size:22px; line-height:1.25; color:#1B2A41; width:1664px;">
+<tr><th style="width:9%;">Chapter</th><th style="width:41%;">What the book says</th><th>What we did in p113</th></tr>
+<tr><td>Ch 10</td><td>A time stamp is often when data reached the recorder, not when the event happened.</td><td>Two clocks, the exchange’s and Databento’s; a result must hold on both.</td></tr>
+<tr><td>Ch 15</td><td>Top-of-book data has no depth and mixes quotes from many venues.</td><td>Best bid and ask per venue, so the venue mix is what we measure. Depth is next semester (MBO).</td></tr>
+<tr><td>Ch 2, 14</td><td>Theory before statistics; count your trials, or the backtest tunes the idea instead of testing it.</td><td>Every pass/fail bar written into the code before the run.</td></tr>
+<tr><td>Ch 6</td><td>Correct p-values for multiple tests; compare models with AIC/BIC.</td><td>Placebo judged at p &lt; 0.05/6; BIC chose the 3-state HMM.</td></tr>
+<tr><td>Ch 17</td><td>Hidden Markov models identify regimes from observables like volatility.</td><td>We fit one; it failed on unseen days, so the pre-set volatility cut stays.</td></tr>
+<tr><td>Ch 10, 14</td><td>Serial correlation leaks across folds; resampling single points breaks it.</td><td>Out of sample means whole unseen days; intervals resample whole days or blocks.</td></tr>
+<tr><td>Ch 10</td><td>Prediction is not causation: use placebos, change one covariate at a time.</td><td>200 time-shift placebos; calm vs volatile at equal quote traffic.</td></tr>
+<tr><td>Ch 5, 14</td><td>Synthetic data has known answers, so it tests the method.</td><td>Synthetic quotes with planted delays; the code recovers them.</td></tr>
+<tr style="color:#C4622D;"><td>Ch 15</td><td>Trading and execution costs decide whether an edge survives.</td><td><b>Not done:</b> we measure how fast quotes spread, not what that costs in execution.</td></tr>
+</table>
+<p class="foot">p113 · <span class="speaker">Sam</span> · Robbins, <i>Quantitative Asset Management</i> (2023) · chapters, not page numbers: our copy is the ebook</p>
+<aside>SAM (1:00). Last, how this ties to the course and Professor Robbins’ book. The book warns that a time stamp is often when the data arrived, not when it happened, which is why we keep two clocks. It says top-of-book data has no depth and mixes venues; that mix is exactly what we measure, and depth is next semester. Theory before statistics and counting your trials is why every bar was written before the run, and the multiple-testing correction is in our placebo. The book suggests hidden Markov models for regimes; we tried one and it failed out of sample, so we kept the simple cut. Serial correlation is why we test on whole unseen days and resample whole days. Prediction is not causation, so we ran placebos and compared at equal traffic. Synthetic data with planted delays tests the code. And the one thing the book covers that we did not: what this latency costs in execution. That is a natural next step.</aside>
+</section>

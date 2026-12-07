@@ -96,6 +96,7 @@ def pull_day(day, client, max_cost, min_free_gb):
         if path.exists() and path.with_name(path.name + ".json").exists():
             continue
         tmp = path.with_name(path.name + ".partial")
+        tmp.unlink(missing_ok=True)  # 12-07: a pull killed mid-download left a .partial that blocked the retry (11-10, 11-13)
         retry(client.timeseries.get_range, **req, path=tmp)
         tmp.replace(path)
         receipt = {"request": req, "complete": True, "file_size_bytes": path.stat().st_size}

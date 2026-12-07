@@ -1,0 +1,31 @@
+<section id="moves">
+<p class="eyebrow">Method · definitions</p>
+<h2>What counts as a move, and why we count it that way</h2>
+<div class="row" style="margin-top:20px; align-items:stretch;">
+<div class="card pop" style="--i:0; flex:1.15;">
+<h3>Definitions</h3>
+<ul class="pts" style="--pts-size:25px; --pts-lh:1.3; margin-top:6px;">
+<li><b>Move:</b> venue <i>L</i> changes its best bid (or ask) to a new price <i>p</i> at time <i>t</i>.</li>
+<li><b>Already there:</b> <i>F</i>’s best price at <i>t</i> is at or beyond <i>p</i>: dropped.</li>
+<li><b>Latency:</b> τ = min{ <i>t</i>′ − <i>t</i> : <i>P<sub>F</sub></i>(<i>t</i>′) at or beyond <i>p</i> }; a miss if τ &gt; 10 ms.</li>
+<li><b>Volatility:</b> <i>m<sub>s</sub></i> = median midpoint across venues in second <i>s</i>; <i>r<sub>s</sub></i> = ln <i>m<sub>s</sub></i> − ln <i>m<sub>s−1</sub></i>; RV<sub><i>s</i></sub> = √(Σ<sub><i>k</i>&lt;300</sub> <i>r</i><sup>2</sup><sub><i>s−k</i></sub>).</li>
+<li><b>Volatile:</b> RV<sub><i>s</i></sub> in the top 25% of that stock’s regular-hours seconds.</li>
+<li><b>Slowdown:</b> exp( mean ln τ<sub>vol</sub> − mean ln τ<sub>calm</sub> ) − 1, per pair, averaged.</li>
+<li><b>Big move</b> (events): the day’s 20 largest 10+ bps midpoint moves within 10 s.</li>
+</ul>
+</div>
+<div class="card teal pop" style="--i:1; flex:0.85;">
+<h3>Why</h3>
+<ul class="pts" style="--pts-size:25px; --pts-lh:1.3; margin-top:6px;">
+<li>Top of book is the price every trader sees first, from all venues in one feed.</li>
+<li>A venue already at the price did not react to anything.</li>
+<li>Past 10 ms the leader has usually moved again; those count as misses, not dropped.</li>
+<li>Latencies are skewed: logs stop a few long waits from swamping the average and make the ratio unit-free.</li>
+<li>The top-quarter cut was set before the run; a model that picks regimes was the alternative we tested.</li>
+<li>Two clocks: Databento’s adds the network path, the exchange’s depends on its own clock. A result must hold on both.</li>
+</ul>
+</div>
+</div>
+<p class="foot">p113 · <span class="speaker">Macdonald</span> · p113/latency.py, p113/regimes.py, event_batch.py</p>
+<aside>MACDONALD (1:15). Exactly what we count. A move is a venue changing its best bid or ask to a new price. For every other venue we ask: was it already there? If so, it did not react, and we drop it. If not, the reaction latency is the time until its best price reaches that new price. If that takes more than 10 milliseconds we call it a miss, because by then the leader has usually moved again, and we keep the misses rather than throw them away. For volatility we take the median midpoint across venues each second, and the realized volatility over the last five minutes; the top quarter of seconds for that stock and day are volatile, a cut we fixed before running anything. We compare calm and volatile in logs, because latencies are skewed and a few long waits would otherwise swamp the average. And every result has to hold on both clocks. Back to Sam for what one of these moves looks like.</aside>
+</section>
