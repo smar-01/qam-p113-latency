@@ -24,7 +24,7 @@ def main():
         src = (DECK / "slides" / f"{sid}.html").read_text(encoding="utf-8")
         title = text(re.search(r"<h([12])[^>]*>(.*?)</h\1>", src, re.S).group(2))
         aside = re.search(r"<aside>(.*?)</aside>", src, re.S)
-        m = re.match(r"\s*([A-Z]+) \((\d+):(\d\d)\)\.\s*(.*)", text(aside.group(1)) if aside else "", re.S)
+        m = re.match(r"\s*([A-Za-z]+) \((\d+):(\d\d)\)\.\s*(.*)", text(aside.group(1)) if aside else "", re.S)  # names typed in the page are mixed case
         appendix = appendix or sid == "backup"  # 12-07: slides after the backup slide are appendix, not timed
         if not m or appendix:
             rows.append(f"## {k}. {title} (backup)\n\nNot presented. For questions.\n")

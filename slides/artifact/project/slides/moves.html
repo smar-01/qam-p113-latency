@@ -26,12 +26,5 @@
 </ul>
 </div>
 </div>
-<p class="foot">p113 · <span class="speaker">Macdonald</span> · p113/latency.py, p113/regimes.py, event_batch.py</p>
-<aside>MACDONALD (1:15).<br>
-• A move is simple: one venue changes its best bid or ask to a new price.<br>
-• Then we look at every other venue. If it's already at that price, it didn't react to anything, so we drop it.<br>
-• If not, the latency is how long it takes to get to that price. Over 10 milliseconds we call it a miss, and we keep the misses.<br>
-• Volatile means the top quarter of seconds by five-minute realized volatility, and we fixed that cut before we ran anything.<br>
-• We compare in logs, because a few really long waits would swamp a plain average. And every result has to hold on both clocks.<br>
-• Back to Sam for what one of these moves actually looks like.</aside>
+<aside>Marilyn (1:15).<br>• A move is simple: one venue changes its best bid or ask to a new price.<br>• Then we look at every other venue. If it's already at that price, it didn't react to anything, so we drop it.<br>• If not, the latency is how long it takes to get to that price. Over 10 milliseconds we call it a miss, and we keep the misses.<br>• Volatile means the top quarter of seconds by five-minute realized volatility, and we fixed that cut before we ran anything.<br>• We compare in logs, because a few really long waits would swamp a plain average. And every result has to hold on both clocks.<br>• Here's what one of these moves actually looks like.</aside>
 </section>
