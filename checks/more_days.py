@@ -98,16 +98,14 @@ def process_day(day):
     for clock in ["ts_recv", "ts_event"]:
         rv = regimes.label(regimes.realized_vol(quotes, clock=clock, max_age_ms=250), q=0.75)
         rv.to_csv(out / f"realized_vol_{clock}.csv", index=False)
-        parts = []  # one symbol at a time, text columns as categories: peak RAM about a third
+        parts = []  # one symbol at a time, text columns as fixed categories: lower peak RAM
         for sym in SYMS:
             p = latency.pair_latencies(rq[rq.symbol == sym], clock=clock, horizon_ns=10_000_000, min_move=0.0)
-            for c in ("leader", "follower", "symbol", "side", "status"):
-                p[c] = p[c].astype("category")
-            p["regime"] = pd.Categorical(regimes.tag(p, rv))
+            p["regime"] = regimes.tag(p, rv)
+            for c, cats in CATS.items():
+                p[c] = pd.Categorical(p[c], categories=cats)
             parts.append(p)
         lat = pd.concat(parts, ignore_index=True)
-        for c in ("leader", "follower", "symbol", "side", "status", "regime"):
-            lat[c] = lat[c].astype(str).astype("category") if lat[c].dtype != "category" else lat[c]
         del parts
         lat.to_parquet(out / f"latency_events_{clock}.parquet", index=False)
         s = latency.summarize(lat)
