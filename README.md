@@ -133,6 +133,53 @@ Analyze each aligned date/window separately. Mixing requests with different
 start/end boundaries is rejected. Preserve the original DBN metadata and cache
 receipts; changing a filename is not evidence of matching request identity.
 
+## Event study across news events
+
+`event_venues.py` looks at one symbol on one day (META around the Muse launch, `results/meta_muse/`).
+`event_batch.py` runs the same code on every event in `events/calendar.json` and on a matched control
+day for each event day, then pools the results with the event as the unit. The calendar has 14 events
+from July to November 2026, each with a cited source and reported move:
+
+| ticker | listed | events |
+|---|---|---|
+| META | Nasdaq | Muse launch (9/8-9/9), Muse rally +11% (9/21), Connect +4.5% (9/24), Q3 results (10/21 after close, 10/22) |
+| IBM | NYSE | preliminary Q2, -25% (7/14) |
+| WMT | Nasdaq | Q2, about -9% (8/20) |
+| DKS | NYSE | Q2, about -25% (8/25) |
+| GOOGL | Nasdaq | Q3 (10/28 after close), -12.6% (10/29) |
+| INTC | Nasdaq | Q3 (10/29 after close), -28.6% (10/30) |
+| AMZN | Nasdaq | Q3 (10/29 after close), -11% after hours, mostly reversed 10/30 |
+| AAPL | Nasdaq | fiscal Q4 (11/2 after close), about -3% after hours |
+| NVDA | Nasdaq | CEO exit -14% (11/12), sell-off -14% (11/20), CEO return +30% (11/23, 08:55 release) |
+
+That is 38 ticker-days (19 event, 19 control) of MBP-1 from every venue in `p113/venues.py`, 04:00-20:00
+New York time. The two NYSE-listed names test whether Nasdaq's lead is just its being the listing
+exchange. Where the calendar gives a release time (META, INTC, AMZN, AAPL, NVDA 11/23), each venue's
+first trip halfway to the new price is also timed from the release itself.
+
+```text
+python event_batch.py synthetic                    # offline check on generated quotes
+python event_batch.py plan                         # ticker-days, roles, controls, pull windows
+python event_batch.py plan --price                 # price the pull; downloads nothing
+python event_batch.py run --max-day-cost 5 --sensitivity
+python event_batch.py aggregate                    # results/events/EVENTS.md, bars.csv, fig_events.png
+```
+
+`run` pulls only what is missing (verified receipts, as in `pull.py`), skips any ticker-day quoted
+above `--max-day-cost`, stops pulling at `--max-total-cost`, and records each ticker-day in
+`results/events/progress.jsonl` and `STATUS.md`, so it can be stopped and restarted. Raw data goes to
+`data/events/<TICKER>/<day>/<DATASET>/`, per-day outputs to `outputs/events/<TICKER>_<day>/<session>/`.
+`--only` limits a run to event ids, tickers or `TICKER_YYYY-MM-DD` keys. Use `--sessions rth` to halve
+memory and time on very active days (NVDA).
+
+The pass/fail bars B1-B6 are in the `event_batch.py` docstring and were committed before any event day
+was processed: big-move windows slower than the rest of the day (B1), event days slower than controls
+(B2), the match-rate check on B2 (B3), Nasdaq's lead by listing exchange (B4), agreement across clocks
+(B5), and stability over the move window, move size, spread filter and 10/50/250 ms horizon (B6). The
+control day is the same weekday one week earlier, stepping back past holidays, early closes, market-wide
+days and days next to another event for the same ticker. Controls are not checked for news; their own
+biggest moves are listed in the report.
+
 ## Outputs and interpretation
 
 Each output directory contains `analysis_mode.json`. Each selected clock gets

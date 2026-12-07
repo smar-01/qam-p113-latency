@@ -1,0 +1,149 @@
+{
+  "about": "News events with large single-stock moves, Jul-Nov 2026, for the venue event study (event_batch.py). Compiled 2026-12-07 from news reports; each move is as reported by the cited source, not computed from our data. announce_ny is filled only where a source gives the release time; otherwise the price moves are found from the data. Control days are chosen by event_batch.control_day (same weekday one week earlier, stepping back while that day is near an event for the same ticker or a market-wide day).",
+  "market_wide_days": {
+    "2026-11-05": "AI chip sell-off, S&P 500 -4.4%, no single-company news (Trefis, 2026-11-06)",
+    "2026-11-20": "S&P 500 -3.7% the same day as the NVDA drop; listed as an event for NVDA but avoided as any control"
+  },
+  "events": [
+    {
+      "id": "META_MUSE_LAUNCH",
+      "ticker": "META", "listing": "XNAS",
+      "what": "Muse personal AI agent launched Sept 8; first full reaction session Sept 9 (already studied in results/meta_muse/)",
+      "timing": "launch Sept 8, reaction in the next pre-market and session",
+      "announce_ny": null,
+      "days": [{"day": "2026-09-08", "role": "announce"}, {"day": "2026-09-09", "role": "reaction"}],
+      "reported_move": "about +5-6% pre-market and early session Sept 9 (shares near $649)",
+      "source": "https://247wallst.com/investing/2026/09/09/meta-rises-6-as-muse-ai-agent-arrives-with-paid-subscription-tiers-alphabet-falls-2"
+    },
+    {
+      "id": "META_MUSE_RALLY",
+      "ticker": "META", "listing": "XNAS",
+      "what": "Muse adoption data and analyst target raises; break above $685-690",
+      "timing": "intraday, no single release time",
+      "announce_ny": null,
+      "days": [{"day": "2026-09-21", "role": "event"}],
+      "reported_move": "+11.4%, close $741.25",
+      "source": "https://nai500.com/blog/2026/09/meta-s-muse-sends-meta-roaring-into-ai-trade/"
+    },
+    {
+      "id": "META_CONNECT",
+      "ticker": "META", "listing": "XNAS",
+      "what": "Meta Connect (Sept 23-24): Muse handheld device and agent features. Moderate move, kept as a smaller-shock comparison",
+      "timing": "conference keynote, no single release time",
+      "announce_ny": null,
+      "days": [{"day": "2026-09-24", "role": "event"}],
+      "reported_move": "+4.5% to $777.59",
+      "source": "https://cryptobriefing.com/meta-platforms-shares-breakout-muse-ai/"
+    },
+    {
+      "id": "META_Q3",
+      "ticker": "META", "listing": "XNAS",
+      "what": "Q3 2026 results: revenue beat, $9.9B legal charge, new Class C stock, higher capex",
+      "timing": "after the close",
+      "announce_ny": "2026-10-21 16:01",
+      "days": [{"day": "2026-10-21", "role": "announce"}, {"day": "2026-10-22", "role": "reaction"}],
+      "reported_move": "about +3% after hours Oct 21, then fell in the Oct 22 session",
+      "source": "https://seekingalpha.com/pr/20695263"
+    },
+    {
+      "id": "IBM_PRELIM_Q2",
+      "ticker": "IBM", "listing": "XNYS",
+      "what": "Preliminary Q2 results a week early and CEO letter on spending shifting to AI hardware",
+      "timing": "pre-market (release time not verified)",
+      "announce_ny": null,
+      "days": [{"day": "2026-07-14", "role": "event"}],
+      "reported_move": "-25.2%, close $217.07, worst day in IBM's recorded history",
+      "source": "https://www.thestatesman.com/business/ibm-stock-crash-67-billion-arvind-krishna-letter-explained-1503616853.html"
+    },
+    {
+      "id": "WMT_Q2",
+      "ticker": "WMT", "listing": "XNAS",
+      "what": "Q2 beat and raised guidance, but U.S. comparable sales +2.6% vs about 3.7% expected",
+      "timing": "pre-market (release time not verified)",
+      "announce_ny": null,
+      "days": [{"day": "2026-08-20", "role": "event"}],
+      "reported_move": "about -9% ($114.03 to $103.59), worst day since 2022",
+      "source": "https://247wallst.com/investing/2026/08/24/three-cracks-in-consumer-spending-reveal-why-walmart-had-its-worst-day-since-2022-despite-an-earnings-beat/"
+    },
+    {
+      "id": "DKS_Q2",
+      "ticker": "DKS", "listing": "XNYS",
+      "what": "Q2 miss and lowered full-year outlook (Foot Locker drag)",
+      "timing": "pre-market (release time not verified)",
+      "announce_ny": null,
+      "days": [{"day": "2026-08-25", "role": "event"}],
+      "reported_move": "-23% in the first 15 minutes; more than -25% on the day",
+      "source": "https://www.nasdaq.com/articles/why-dicks-sporting-goods-stock-crashed-today"
+    },
+    {
+      "id": "GOOGL_Q3",
+      "ticker": "GOOGL", "listing": "XNAS",
+      "what": "Q3 2026 results missed revenue and EPS; negative free cash flow",
+      "timing": "after the close (release time not verified)",
+      "announce_ny": null,
+      "days": [{"day": "2026-10-28", "role": "announce"}, {"day": "2026-10-29", "role": "reaction"}],
+      "reported_move": "about -10% after hours Oct 28; -12.6% Oct 29, worst day since the 2004 listing",
+      "source": "https://fortune.com/2026/10/29/alphabet-stock-worst-day-sp-500-nasdaq-dow/"
+    },
+    {
+      "id": "INTC_Q3",
+      "ticker": "INTC", "listing": "XNAS",
+      "what": "Q3 beat, but Q4 guidance well below consensus (PC slowdown, Israel fab explosion)",
+      "timing": "after the close",
+      "announce_ny": "2026-10-29 16:01",
+      "days": [{"day": "2026-10-29", "role": "announce"}, {"day": "2026-10-30", "role": "reaction"}],
+      "reported_move": "more than -22% after hours Oct 29; -28.6% Oct 30 ($92.07 to $65.76)",
+      "source": "https://news.ifyouspent.com/en/news/intel-stock-worst-day-since-1974-october-2026"
+    },
+    {
+      "id": "AMZN_Q3",
+      "ticker": "AMZN", "listing": "XNAS",
+      "what": "Q3 EPS and revenue miss, heavy capex. Large after-hours drop that mostly reversed the next day",
+      "timing": "after the close",
+      "announce_ny": "2026-10-29 16:05",
+      "days": [{"day": "2026-10-29", "role": "announce"}, {"day": "2026-10-30", "role": "reaction"}],
+      "reported_move": "down as much as 11% after hours Oct 29; Oct 30 opened $232.54, closed $240.35 (-1.4%)",
+      "source": "https://www.heygotrade.com/en/news/amazon-amzn-stock-news-november-2-2026/"
+    },
+    {
+      "id": "AAPL_Q4",
+      "ticker": "AAPL", "listing": "XNAS",
+      "what": "Fiscal Q4 2026 results; fell during the call on December-quarter margin guidance. Moderate move; AAPL is in the project's base symbol set",
+      "timing": "after the close",
+      "announce_ny": "2026-11-02 16:30",
+      "days": [{"day": "2026-11-02", "role": "announce"}],
+      "reported_move": "down as much as 4.4% after hours, ended after hours -2.8%",
+      "source": "https://9to5mac.com/2026/11/02/apple-stock-drops-nearly-3-after-hours-following-q4-2026-results/"
+    },
+    {
+      "id": "NVDA_CEO_EXIT",
+      "ticker": "NVDA", "listing": "XNAS",
+      "what": "Jensen Huang's resignation announced; CFO named interim CEO",
+      "timing": "pre-market (release time not verified)",
+      "announce_ny": null,
+      "days": [{"day": "2026-11-12", "role": "event"}],
+      "reported_move": "more than -13% pre-market; 14.3% intraday drop",
+      "source": "https://www.wealthprofessional.ca/investments/equity-markets/wall-street-absorbs-the-hit-as-nvidia-touches-a-52-week-low/394013"
+    },
+    {
+      "id": "NVDA_SELLOFF",
+      "ticker": "NVDA", "listing": "XNAS",
+      "what": "Reported SEC accounting probe and leadership worries on a market-wide down day (S&P 500 -3.7%)",
+      "timing": "intraday, market-wide",
+      "announce_ny": null,
+      "days": [{"day": "2026-11-20", "role": "event"}],
+      "reported_move": "-14.0%, close $125.53",
+      "source": "https://www.trefis.com/articles/627754/what-sent-nvidia-stock-lower-on-friday/2026-11-23"
+    },
+    {
+      "id": "NVDA_CEO_RETURN",
+      "ticker": "NVDA", "listing": "XNAS",
+      "what": "Board reinstates Huang as CEO. Exact pre-market announcement time, so the reaction can be timed from the news",
+      "timing": "pre-market",
+      "announce_ny": "2026-11-23 08:55",
+      "days": [{"day": "2026-11-23", "role": "event"}],
+      "reported_move": "about +30% (opened $167.04 vs $125.53 prior close)",
+      "source": "https://www.techi.com/nvidia-reinstates-jensen-huang-ceo-shares-jump/"
+    }
+  ]
+}
