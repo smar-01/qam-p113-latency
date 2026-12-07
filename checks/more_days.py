@@ -112,7 +112,9 @@ def process_day(day):
     rq = bbo_changes(quotes)
     info = {"quote_rows": int(len(quotes))}
     for clock in ["ts_recv", "ts_event"]:
-        rv = regimes.label(regimes.realized_vol(quotes, clock=clock, max_age_ms=250), q=0.75)
+        # max_age_ms=None (12-07): the 250 ms age rule left rv empty on every regular-hours second of MBP-1
+        # data; with it off the current code matches the original realized_vol.csv exactly (checks/rv_backfill.py)
+        rv = regimes.label(regimes.realized_vol(quotes, clock=clock, max_age_ms=None), q=0.75)
         rv.to_csv(out / f"realized_vol_{clock}.csv", index=False)
         parts = []  # one symbol at a time, text columns as fixed categories: lower peak RAM
         for sym in SYMS:
