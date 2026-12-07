@@ -39,7 +39,7 @@ def main(days):
         for clock in ["ts_recv", "ts_event"]:
             e = pd.read_parquet(OUT / day / f"latency_events_{clock}.parquet",
                                 columns=["leader", "follower", "symbol", "t", "latency_ns", "status"])
-            e = e[hm(e.t).between("09:30", "15:59")]
+            e = e[rth(day, e.t)]
             e["sec"] = e.t // 1_000_000_000
             e = e.merge(rv, on=["symbol", "sec"], how="inner")
             m = e[e.status == "matched"]
