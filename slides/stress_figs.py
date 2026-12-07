@@ -49,32 +49,34 @@ def catchup(day="2026-10-15", clock="ts_event"):
     return p
 
 
-def forest():
+def forest(clock="ts_event"):
+    """Exchange clock only on the slide; the Databento clock agrees (results/stress/effects.csv)."""
     e = pd.read_csv(RES / "effects.csv")
-    q = e[e.test == "top-quarter rv"].copy()
-    h = e[e.test.str.startswith("HMM")].copy()
-    rows = []
-    for _, r in q.iterrows():
-        rows.append((f"{r.day[5:].replace('-', '/')} {'exchange' if r.clock == 'ts_event' else 'Databento'} clock",
-                     r, "top quarter", VOL))
-    for _, r in h[h.test.str.contains("held-out")].iterrows():
-        rows.append((f"{r.day[5:].replace('-', '/')} {'exchange' if r.clock == 'ts_event' else 'Databento'} clock",
-                     r, "HMM, unseen day", TEAL))
-    fig, axes = plt.subplots(1, 2, figsize=(14, 4.9), dpi=200, sharey=True)
+    e = e[e.clock == clock]
+    q = e[e.test == "top-quarter rv"]
+    h = e[e.test.str.contains("held-out")]
+    rows = [(f"{r.day[5:].replace('-', '/')}", r, VOL) for _, r in q.iterrows()]
+    rows += [(f"{r.day[5:].replace('-', '/')}, HMM state,\nmodel never saw this day", r, TEAL) for _, r in h.iterrows()]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.2), dpi=200, sharey=True)
     y = np.arange(len(rows))[::-1]
-    for ax, (col, lo, hi, title) in zip(axes, [("geo_ratio", "geo_lo90", "geo_hi90", "typical matched latency"),
+    for ax, (col, lo, hi, title) in zip(axes, [("geo_ratio", "geo_lo90", "geo_hi90", "matched cases only"),
                                               ("rmst_ratio", "rmst_lo90", "rmst_hi90",
-                                               "mean wait up to 10 ms, misses included")]):
-        for yi, (lab, r, kind, c) in zip(y, rows):
+                                               "average wait, misses counted")]):
+        for yi, (lab, r, c) in zip(y, rows):
             v = (r[col] - 1) * 100
-            ax.plot([(r[lo] - 1) * 100, (r[hi] - 1) * 100], [yi, yi], color=c, lw=4, solid_capstyle="round")
-            ax.plot(v, yi, "o", color=c, ms=10, mec=INK)
-            ax.text(max((r[hi] - 1) * 100, v) + 0.8, yi, f"{v:+.0f}%", va="center", fontsize=11, fontweight="bold")
+            ax.plot([(r[lo] - 1) * 100, (r[hi] - 1) * 100], [yi, yi], color=c, lw=5, solid_capstyle="round")
+            ax.plot(v, yi, "o", color=c, ms=12, mec=INK)
+            ax.text(max((r[hi] - 1) * 100, v) + 0.8, yi, f"{v:+.0f}%", va="center", fontsize=13, fontweight="bold")
+            if col == "geo_ratio" and not pd.isna(r.get("activity_matched_geo_ratio", np.nan)):
+                a = (r["activity_matched_geo_ratio"] - 1) * 100
+                ax.plot(a, yi, "D", color="#FFFDF8", mec=INK, ms=11, mew=2, zorder=4)
         ax.axvline(0, color=INK, lw=1)
-        ax.set_title(f"volatile vs calm: {title}", fontsize=13, fontweight="bold")
-        ax.set_xlabel("% change, 90% block-bootstrap interval", fontsize=11)
+        ax.set_title(f"volatile vs calm: {title}", fontsize=14, fontweight="bold")
+        ax.set_xlabel("% change, with 90% block-bootstrap interval", fontsize=12)
+    axes[0].plot([], [], "D", color="#FFFDF8", mec=INK, ms=10, mew=2, label="same quote traffic (within deciles)")
+    axes[0].legend(frameon=False, fontsize=11, loc="lower right")
     axes[0].set_yticks(y)
-    axes[0].set_yticklabels([f"{lab}\n{kind}" for lab, _, kind, _ in rows], fontsize=10)
+    axes[0].set_yticklabels([lab for lab, _, _ in rows], fontsize=12)
     fig.tight_layout()
     p = OUT / "fig_forest.png"
     fig.savefig(p)
