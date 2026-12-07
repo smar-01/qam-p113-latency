@@ -95,7 +95,7 @@ def pull_day(day, client, max_cost, min_free_gb):
         if path.exists() and path.with_name(path.name + ".json").exists():
             continue
         tmp = path.with_name(path.name + ".partial")
-        client.timeseries.get_range(**req, path=tmp)
+        retry(client.timeseries.get_range, **req, path=tmp)
         tmp.replace(path)
         receipt = {"request": req, "complete": True, "file_size_bytes": path.stat().st_size}
         path.with_name(path.name + ".json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
