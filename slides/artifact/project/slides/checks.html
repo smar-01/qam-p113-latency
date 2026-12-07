@@ -1,0 +1,17 @@
+<section id="checks" class="alt">
+<p class="eyebrow">How we know, and what we can’t say yet</p>
+<h2>We wrote the bars before we ran the tests</h2>
+<table style="margin-top:32px; font-size:26px; color:#1B2A41; width:1664px;">
+<tr><th style="width:26%;">Test</th><th style="width:52%;">Bar, set in the code before the run</th><th>Result</th></tr>
+<tr><td>Block bootstrap</td><td>90% interval of the volatile slowdown above zero on all 6 day-clocks</td><td>Pass, 6 of 6</td></tr>
+<tr><td>Time-shift placebo</td><td>p below 0.05/6 against 200 shifted label copies</td><td>Pass, 6 of 6</td></tr>
+<tr><td>Same quote traffic</td><td>At least half the effect survives within traffic deciles</td><td>Fail, 9-37% survives</td></tr>
+<tr><td>HMM, unseen day</td><td>High state slower in 25+ of 30 pairs, interval excludes zero</td><td>Fail, 20 of 30</td></tr>
+</table>
+<div class="row" style="margin-top:40px;">
+<div class="card pop" style="--i:0; flex:1;"><h3>Also checked</h3><p>57 automated tests, including planted delays in synthetic quotes. A separate script recomputed 6 cases from raw: identical.</p></div>
+<div class="card orange pop" style="--i:1; flex:1;"><h3>Limits</h3><p>Three days and three symbols. Moving first is ordering, not causation. Most moves are never matched within 10 ms.</p></div>
+</div>
+<p class="foot">p113 · <span class="speaker">Macdonald</span> · checks/stress_tests.py, results/stress/SUMMARY.md</p>
+<aside>MACDONALD (1:00). Before trusting any of this we tried to break it, and we wrote the pass and fail bars into the code before running it, so we couldn’t move the goalposts. Two tests passed: the bootstrap interval and the placebo. Two failed: the traffic control and the model-chosen regime on an unseen day. We report both. Underneath that: 57 automated tests, including delays we plant in synthetic data and recover, and an independent recomputation that matched exactly. The limits are plain: three days, three symbols, and moving first is not causing.</aside>
+</section>

@@ -60,3 +60,22 @@ Median of the 30 pair medians, in microseconds:
 
 Test the 10 ms horizon, add more days and symbols with bootstrap intervals, add the remaining venues, then move to MBO
 as Databento suggested.
+
+## Stress tests of the volatility finding (run 2026-12-06 23:40 ET)
+
+`checks/stress_tests.py`. The pass/fail bars are in its docstring and were committed (97542ff) before the first run. Full table: `results/stress/SUMMARY.md` and `effects.csv`.
+
+| test | bar | result |
+|---|---|---|
+| block bootstrap (5-min circular blocks, 1,000 draws) | 90% interval of the volatile/calm ratio of geometric-mean matched latency above 1 on all 6 day-clocks | PASS 6/6: +16% to +21%, lower bounds +11% to +15% |
+| time-shift placebo (200 circular shifts of the regime labels, 10 min to 6 h 20 min) | p < 0.05/6 | PASS 6/6: p = 0.005, the smallest possible; no shift reached the real effect |
+| same quote traffic (within deciles of per-second quote moves) | at least half of the raw log effect survives on 5 of 6 | FAIL 0/6: 9-37% survives (+2% to +6%). Volatile seconds have 2.5-2.6x the quote moves |
+| HMM regimes (3 states by BIC, fitted on 8/4 and 10/13, forward-filtered with no look-ahead on 10/15) | high state slower in 25+ of 30 pairs and interval excludes 1, both clocks | FAIL: 20/30 pairs; +10% to +12%, interval [+2%, +20%]. In-sample on 8/4 the high state was faster (-9% to -11%) |
+
+Counting misses (every eligible leader move, censored at 10 ms): 23-31% are matched within 10 ms. The restricted mean wait up to 10 ms changes -2% to +1% between calm and volatile seconds, and volatile seconds match 1-3 points more moves by 10 ms. So the slowdown is in the reactions that happen, not in the average wait.
+
+Corrected claims: Finding 1 is conditional on a match ("when a venue follows, it takes a few hundred µs"). The volatility finding is mostly quote traffic. "A wider day is not a slower day" rested on 3 days and is dropped. META's first-to-the-price shares rest on 20 moves and are labelled as too few.
+
+Venue network by regime (`checks/network_regimes.py`, `results/network_regimes_*.csv`): on 10/15 (exchange clock) 9 venue pairs react to each other in under 350 µs in calm seconds, 5 in volatile ones. NYSE loses all its fast links; leadership shares barely move (Nasdaq 0.68 in both).
+
+A multi-day run on about 40 more days (9/21 to 11/13) is in `checks/more_days.py` and `checks/multiday.py`, with its own bars written before any new day was processed. Raw and derived files are on accela at `W:\fordham_p113\`. Results: `results/more_days/`.

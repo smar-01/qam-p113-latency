@@ -1,0 +1,19 @@
+<section id="stress">
+<p class="eyebrow">A fitted regime, tested out of sample</p>
+<h2>A hidden Markov model, on a day it never saw</h2>
+<div class="row" style="margin-top:36px;">
+<div class="fig pop" style="--i:0; width:900px;">
+<img src="/_blob/d74b4ed7e320ddc51347909fd46da392" alt="SPY on 10/15: the filtered probability of the high state is near one in the opening burst and near zero after" style="width:900px; height:396px; object-fit:contain;">
+</div>
+<div class="col">
+<ul class="pts">
+<li>3-state Gaussian HMM on per-second volatility and quote traffic, fitted on 8/4 and 10/13 only. BIC chose 3 states.</li>
+<li>Filtered forward on 10/15 with no look-ahead. The high state covers 23% of seconds and agrees with our top-quarter label 88% of the time.</li>
+<li>In it, matched reactions are 10-12% slower, 11 points fewer moves are matched, and the average wait is 15% longer.</li>
+<li>Our bar was 25 of 30 pairs slower; it got 20. A lead, not a result.</li>
+</ul>
+</div>
+</div>
+<p class="foot">p113 · <span class="speaker">Sam</span> · method from the Advanced ML course (HMM regime deck)</p>
+<aside>SAM (1:30). The top-quarter cut is a number we picked. So we let a model pick the regimes: a three-state hidden Markov model on volatility and quote traffic, fitted on two days and run forward, with no look-ahead, on the third day it never saw. For SPY the high state is the opening burst. In that state reactions are slower, more moves go unmatched, and the average wait is 15 percent longer. But we set the bar at 25 of 30 pairs before running it, and it got 20, and on the August day the same state was faster. So we report it as a lead, not a result.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="finding2" class="alt">
+<p class="eyebrow">Finding 2, stress-tested</p>
+<h2>Slower when volatile, but mostly because it is busy</h2>
+<div class="fig pop" style="--i:0; margin:28px auto 0; width:1133px;">
+<img src="/_blob/a270d254c7ae291b6814ecc360d2287a" alt="Forest plot: matched reactions 17 to 21 percent slower in volatile seconds with intervals above zero; at the same quote traffic only 2 to 6 percent; average wait with misses counted changes -2 to +1 percent" style="width:1133px; height:340px; object-fit:contain;">
+</div>
+<div class="row" style="margin-top:28px;">
+<div class="card pop" style="--i:1; flex:1;"><h3>Beyond chance</h3><p class="small">Above zero every day; none of 200 time-shifted placebos matched it.</p></div>
+<div class="card orange pop" style="--i:2; flex:1;"><h3>Mostly traffic</h3><p class="small">Volatile seconds have 2.5x the quote moves; at equal traffic, +2-6%.</p></div>
+<div class="card teal pop" style="--i:3; flex:1;"><h3>Misses counted</h3><p class="small">Average wait barely moves (-2% to +1%): more catch up, just later.</p></div>
+</div>
+<p class="foot">p113 · <span class="speaker">Sam</span> · volatile = top quarter of seconds by 5-min volatility · exchange clock; Databento’s agrees</p>
+<aside>SAM (1:45). Our original finding: matched reactions are 16 to 21 percent slower in volatile seconds. Tonight we tried to break it, with pass and fail bars written into the code before it ran. It survives chance: block-bootstrap intervals are above zero every day, and when we shift the volatility labels in time as a placebo, none of 200 shifts matches the real effect. But it is mostly traffic: volatile seconds have two and a half times the quote updates, and comparing seconds with the same traffic, only 2 to 6 percent is left. And if we count misses, the average wait barely changes: in volatile seconds more followers catch up, they just take longer. So the honest version is: busy markets slow the reactions that happen.</aside>
+</section>

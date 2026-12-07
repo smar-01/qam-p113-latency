@@ -1,0 +1,45 @@
+:root {
+  --ink: #1B2A41;
+  --soft: #46566E;
+  --cream: #FBF6EC;
+  --paper: #F1EADB;
+  --orange: #E2703A;
+  --teal: #2F8F83;
+  --navy: #1B2A41;
+  --sky: #DCE9F2;
+}
+body { font-family: 'Nunito Sans', Verdana, sans-serif; color: var(--ink); }
+section { padding: 128px 128px 160px; background: var(--cream); counter-increment: page; }
+section.alt { background: var(--paper); }
+section.dark { background: var(--navy); color: #F4EFE6; }
+h1, h2, h3 { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; margin: 0; }
+h1 { font-size: 96px; font-weight: 600; line-height: 1.05; }
+h2 { font-size: 64px; font-weight: 600; line-height: 1.1; color: var(--ink); }
+h3 { font-size: 40px; font-weight: 600; line-height: 1.15; }
+p { font-size: 30px; line-height: 1.4; margin: 0; color: var(--soft); }
+.eyebrow { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 28px; font-weight: 500; color: var(--orange); letter-spacing: 1px; margin-bottom: 16px; }
+.sub { font-size: 28px; color: var(--soft); margin-top: 16px; }
+.foot { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #7A8699; }
+.dark .foot { color: #9FB0C6; }
+.speaker { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-weight: 500; color: var(--teal); }
+.row { display: flex; gap: 48px; margin-top: 48px; align-items: flex-start; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+.card { background: #FFFDF8; border: 3px solid var(--ink); border-radius: 28px; padding: 28px 32px; box-shadow: 8px 8px 0 var(--ink); }
+.card h3 { font-size: 34px; color: var(--ink); margin-bottom: 8px; }
+.card p { font-size: 27px; }
+.card.orange { box-shadow: 8px 8px 0 var(--orange); }
+.card.teal { box-shadow: 8px 8px 0 var(--teal); }
+.big { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 96px; font-weight: 600; color: var(--orange); line-height: 1; }
+.big.teal { color: var(--teal); }
+.bigcap { font-size: 28px; color: var(--ink); margin-top: 8px; }
+.card .big { font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 88px; font-weight: 600; color: var(--orange); line-height: 1; }
+.card .big.teal { color: var(--teal); }
+.card .bigcap { font-size: 28px; color: var(--ink); margin-top: 8px; }
+.card .small { font-size: 26px; }
+.fig { background: #FFFDF8; border: 3px solid var(--ink); border-radius: 28px; padding: 16px; box-shadow: 8px 8px 0 var(--ink); }
+.fig img { display: block; object-fit: contain; }
+.pts { margin: 0; padding-left: 36px; }
+.pts li { font-size: 28px; line-height: 1.38; color: var(--soft); margin-bottom: 14px; }
+.tag { display: inline-block; font-family: 'Fredoka', 'Trebuchet MS', sans-serif; font-size: 26px; font-weight: 500; background: var(--sky); color: var(--ink); border-radius: 999px; padding: 6px 22px; }
+.pop { animation: pop 500ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes pop { from { opacity: 0; transform: translate(0, 24px); } to { opacity: 1; transform: translate(0, 0); } }
