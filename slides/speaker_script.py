@@ -14,6 +14,7 @@ URL = "https://claude.ai/artifact/5aahumihWQVwuFarmPTrhM"
 
 
 def text(s):
+    s = re.sub(r"<br>\s*", "\n", s)  # 12-07: one line per point, as in the slide notes
     return html.unescape(re.sub(r"<[^>]+>", "", s)).strip()
 
 
