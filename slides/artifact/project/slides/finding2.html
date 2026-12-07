@@ -10,5 +10,13 @@
 <div class="card teal pop" style="--i:3; flex:1;"><h3>Misses counted</h3><p class="small">Average wait barely moves (-2% to +1%): more catch up, just later.</p></div>
 </div>
 <p class="foot">p113 · <span class="speaker">Sam</span> · volatile = top quarter of seconds by 5-min volatility · exchange clock; Databento’s agrees</p>
-<aside>SAM (1:45). Our original finding: matched reactions are 16 to 21 percent slower in volatile seconds. Then we tried to break it, with pass and fail bars written into the code before it ran. It survives chance: block-bootstrap intervals are above zero every day, and when we shift the volatility labels in time as a placebo, none of 200 shifts matches the real effect. But it is mostly traffic: volatile seconds have two and a half times the quote updates, and comparing seconds with the same traffic, only 2 to 6 percent is left. And if we count misses, the average wait barely changes: in volatile seconds more followers catch up, they just take longer. So the honest version is: busy markets slow the reactions that happen.</aside>
+<aside>SAM (1:45). TALKING POINTS
+• Matched reactions are 16 to 21% slower in volatile seconds.
+• We tried to break it with bars written first: it passes the bootstrap intervals and 200 placebo shifts.
+• But it is mostly traffic: 2.5x the quote updates. At equal traffic only 2 to 6% is left.
+• Counting misses, the average wait barely changes: more followers catch up, just later.
+• Honest version: busy markets slow the reactions that happen.
+
+SCRIPT
+Our original finding: matched reactions are 16 to 21 percent slower in volatile seconds. Then we tried to break it, with pass and fail bars written into the code before it ran. It survives chance: block-bootstrap intervals are above zero every day, and when we shift the volatility labels in time as a placebo, none of 200 shifts matches the real effect. But it is mostly traffic: volatile seconds have two and a half times the quote updates, and comparing seconds with the same traffic, only 2 to 6 percent is left. And if we count misses, the average wait barely changes: in volatile seconds more followers catch up, they just take longer. So the honest version is: busy markets slow the reactions that happen.</aside>
 </section>
