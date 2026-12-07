@@ -36,7 +36,7 @@ sys.path.insert(0, str(ROOT / "checks"))
 
 import pull  # noqa: E402
 from p113 import latency, regimes  # noqa: E402
-from p113.load import bbo_changes, find_raw, load_raw  # noqa: E402
+from p113.load import bbo_changes, find_raw, from_store, load_raw  # noqa: E402
 import stress_tests  # noqa: E402
 
 OUT2 = ROOT / "outputs_v2"  # replaced by --out-root
