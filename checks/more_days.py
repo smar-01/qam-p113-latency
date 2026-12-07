@@ -125,48 +125,51 @@ def status(lines, final=None):
 
 
 def main():
+    global DATA, OUT2
     ap = argparse.ArgumentParser()
     ap.add_argument("--start", default="2026-09-21")
     ap.add_argument("--end", default="2026-11-13")
     ap.add_argument("--days", nargs="*")
+    ap.add_argument("--data-root", type=Path, default=DATA)
+    ap.add_argument("--out-root", type=Path, default=OUT2)
     ap.add_argument("--deadline", default="2026-12-07 13:00")
-    ap.add_argument("--min-free-gb", type=float, default=45)
+    ap.add_argument("--min-free-gb", type=float, default=100)
     ap.add_argument("--max-day-cost", type=float, default=5)
+    ap.add_argument("--pull-workers", type=int, default=2)
     a = ap.parse_args()
+    DATA, OUT2 = a.data_root, a.out_root
+    DATA.mkdir(parents=True, exist_ok=True)
+    OUT2.mkdir(parents=True, exist_ok=True)
     RES.mkdir(parents=True, exist_ok=True)
     deadline = datetime.fromisoformat(a.deadline)
     days = a.days or (ORIGINAL + [d for d in trading_days(a.start, a.end) if d not in ORIGINAL])
     prog = RES / "progress.jsonl"
     lines = [json.loads(x) for x in prog.read_text().splitlines()] if prog.exists() else []
     done = {x["day"] for x in lines if x.get("ok")}
+    days = [d for d in days if d not in done]
     import os
+    from concurrent.futures import ThreadPoolExecutor
     import databento as db
     client = db.Historical(os.environ["DATABENTO_API_KEY"])
+    log(f"{len(days)} days to do; data {DATA}; outputs {OUT2}; deadline {deadline}")
+    pool = ThreadPoolExecutor(max_workers=a.pull_workers)  # downloads run ahead of processing
+    futures = {d: pool.submit(pull_day, d, client, a.max_day_cost, a.min_free_gb) for d in days}
     final = "done"
     for day in days:
-        if day in done:
-            continue
         if datetime.now() > deadline:
             log("deadline reached, stopping")
+            final = "stopped at deadline"
             break
         t0 = time.time()
         rec = {"day": day}
         try:
-            if not have_raw(day):
-                free = shutil.disk_usage("C:\\").free / 1e9
-                if free < a.min_free_gb:
-                    rec.update(ok=False, why=f"C: free {free:.0f} GB under {a.min_free_gb}; stopped")
-                    lines.append(rec)
-                    final = "failed"
-                    break
-                rec.update(pull_day(day, client, a.max_day_cost))
-                if not rec["pulled"]:
-                    rec["ok"] = False
-                    lines.append(rec)
-                    continue
-            log(f"{day}: processing")
-            rec.update(process_day(day))
-            rec["ok"] = rec.get("rows", 1) != 0
+            rec.update(futures[day].result())
+            if rec.get("pulled") is False:
+                rec["ok"] = False
+            else:
+                log(f"{day}: processing")
+                rec.update(process_day(day))
+                rec["ok"] = rec.get("rows", 1) != 0
         except Exception as e:  # one bad day must not stop the night
             rec.update(ok=False, why=f"{type(e).__name__}: {e}"[:300])
             (RES / f"error_{day}.txt").write_text(traceback.format_exc(), encoding="utf-8")
@@ -176,6 +179,7 @@ def main():
         with prog.open("a") as f:
             f.write(json.dumps(rec) + "\n")
         status(lines)
+    pool.shutdown(wait=False, cancel_futures=True)
     status(lines, final)
     log(f"finished: {final}")
 
