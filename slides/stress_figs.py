@@ -1,0 +1,156 @@
+"""Figures for the stress-test and network-regime slides.
+
+Run after checks/stress_tests.py and checks/network_regimes.py:
+    py -3.12 slides/stress_figs.py
+Out: slides/fig_catchup.png, fig_forest.png, fig_hmm.png, fig_network_regimes.png
+"""
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RES = ROOT / "results" / "stress"
+OUT = ROOT / "slides"
+INK, CALM, VOL, TEAL = "#1B2A41", "#3B6EA8", "#E2703A", "#2F8F83"
+NAMES = {"XNAS": "Nasdaq", "ARCX": "NYSE Arca", "BATS": "Cboe BZX", "EDGX": "Cboe EDGX", "XNYS": "NYSE", "IEXG": "IEX"}
+plt.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK,
+                     "text.color": INK, "figure.facecolor": "#FFFDF8", "axes.facecolor": "#FFFDF8"})
+DAYS = ["2026-08-04", "2026-10-13", "2026-10-15"]
+
+
+def catchup(day="2026-10-15", clock="ts_event"):
+    c = pd.read_csv(RES / "catchup_curves.csv")
+    c = c[(c.day == day) & (c.clock == clock)]
+    pairs = ["all pairs", "BATS>EDGX", "XNAS>ARCX", "XNAS>XNYS", "XNAS>IEXG"]
+    fig, axes = plt.subplots(1, 5, figsize=(16, 4.4), dpi=200, sharey=True)
+    for ax, p in zip(axes, pairs):
+        for reg, col in (("calm", CALM), ("volatile", VOL)):
+            d = c[(c.pair == p) & (c.regime == reg)]
+            ax.plot(d.tau_us, d.F * 100, color=col, lw=3, label=f"{reg} seconds")
+        ax.set_xscale("log")
+        ax.set_xticks([10, 100, 1000, 10000])
+        ax.set_xticklabels(["10 µs", "100 µs", "1 ms", "10 ms"], fontsize=10)
+        a, b = (p.split(">") + [None])[:2]
+        ax.set_title("all 30 pairs" if p == "all pairs" else f"{NAMES[a]} → {NAMES[b]}", fontsize=13,
+                     fontweight="bold")
+        ax.grid(axis="y", alpha=0.3)
+    axes[0].set_ylabel("% of leader moves matched", fontsize=12)
+    axes[0].legend(frameon=False, fontsize=10, loc="upper left")
+    fig.tight_layout()
+    p = OUT / "fig_catchup.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
+def forest():
+    e = pd.read_csv(RES / "effects.csv")
+    q = e[e.test == "top-quarter rv"].copy()
+    h = e[e.test.str.startswith("HMM")].copy()
+    rows = []
+    for _, r in q.iterrows():
+        rows.append((f"{r.day[5:].replace('-', '/')} {'exchange' if r.clock == 'ts_event' else 'Databento'} clock",
+                     r, "top quarter", VOL))
+    for _, r in h[h.test.str.contains("held-out")].iterrows():
+        rows.append((f"{r.day[5:].replace('-', '/')} {'exchange' if r.clock == 'ts_event' else 'Databento'} clock",
+                     r, "HMM, unseen day", TEAL))
+    fig, axes = plt.subplots(1, 2, figsize=(14, 4.9), dpi=200, sharey=True)
+    y = np.arange(len(rows))[::-1]
+    for ax, (col, lo, hi, title) in zip(axes, [("geo_ratio", "geo_lo90", "geo_hi90", "typical matched latency"),
+                                              ("rmst_ratio", "rmst_lo90", "rmst_hi90",
+                                               "mean wait up to 10 ms, misses included")]):
+        for yi, (lab, r, kind, c) in zip(y, rows):
+            v = (r[col] - 1) * 100
+            ax.plot([(r[lo] - 1) * 100, (r[hi] - 1) * 100], [yi, yi], color=c, lw=4, solid_capstyle="round")
+            ax.plot(v, yi, "o", color=c, ms=10, mec=INK)
+            ax.text(max((r[hi] - 1) * 100, v) + 0.8, yi, f"{v:+.0f}%", va="center", fontsize=11, fontweight="bold")
+        ax.axvline(0, color=INK, lw=1)
+        ax.set_title(f"volatile vs calm: {title}", fontsize=13, fontweight="bold")
+        ax.set_xlabel("% change, 90% block-bootstrap interval", fontsize=11)
+    axes[0].set_yticks(y)
+    axes[0].set_yticklabels([f"{lab}\n{kind}" for lab, _, kind, _ in rows], fontsize=10)
+    fig.tight_layout()
+    p = OUT / "fig_forest.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
+def hmm_panel():
+    d = pd.read_csv(RES / "hmm_spy_test_day.csv")
+    t = pd.to_datetime(d.t, utc=True).dt.tz_convert("America/New_York")
+    fig, ax = plt.subplots(figsize=(10, 4.4), dpi=200)
+    ax.fill_between(t, 0, d.p_high, color=TEAL, alpha=0.35, lw=0, label="P(high state), filtered, no look-ahead")
+    ax.set_ylim(0, 1.05)
+    ax.set_ylabel("P(high state)", color=TEAL, fontsize=12)
+    ax2 = ax.twinx()
+    ax2.plot(t, np.exp(d.log_rv), color=INK, lw=1.2, label="SPY trailing 5-min realized vol")
+    ax2.set_ylabel("realized vol", fontsize=12)
+    ax2.spines["top"].set_visible(False)
+    import matplotlib.dates as mdates
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M", tz=t.dt.tz))
+    ax.set_title("SPY on 10/15, a day the model never saw", fontsize=13, fontweight="bold")
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, frameon=False, fontsize=10, loc="upper center")
+    fig.tight_layout()
+    p = OUT / "fig_hmm.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
+def network_regimes(day="2026-10-15", clock="ts_event", edge_us=350):
+    e = pd.read_csv(ROOT / "results" / "network_regimes_edges.csv")
+    e = e[(e.day == day) & (e.clock == clock)]
+    ld = pd.read_csv(ROOT / "results" / "network_regimes_leaders.csv")
+    ld = ld[(ld.day == day) & (ld.clock == clock)]
+    order = ["XNAS", "ARCX", "XNYS", "IEXG", "EDGX", "BATS"]
+    n = len(order)
+    ang = np.pi / 2 - np.arange(n) * 2 * np.pi / n
+    xy = np.c_[np.cos(ang), np.sin(ang)]
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6.4), dpi=200)
+    out = {}
+    for ax, reg in zip(axes, ["calm", "volatile"]):
+        m = e[e.regime == reg].pivot(index="leader", columns="follower", values="median_us").reindex(
+            index=order, columns=order).to_numpy(float)
+        d = np.nanmean(np.stack([m, m.T]), 0)
+        out[reg] = d
+        share = ld[ld.regime == reg].set_index("venue").leadership_share
+        for i in range(n):
+            for k in range(i + 1, n):
+                if d[i, k] < edge_us:
+                    ax.plot(*xy[[i, k]].T, color=CALM if reg == "calm" else VOL,
+                            lw=float(np.clip(3000 / d[i, k], 1.5, 16)), alpha=0.6, zorder=1, solid_capstyle="round")
+                    f = 0.5 if abs(i - k) in (1, n - 1) else 0.3
+                    pos = xy[i] * (1 - f) + xy[k] * f
+                    ax.text(*pos, f"{d[i, k]:.0f}", fontsize=10, ha="center", va="center",
+                            bbox=dict(boxstyle="round,pad=0.2", fc="#FFFDF8", ec="none", alpha=0.9), zorder=2)
+        for i, name in enumerate(order):
+            ax.scatter(*xy[i], s=5000 * share.get(name, 0.5), color="#F2B07B", edgecolor=INK, lw=1.5, zorder=3)
+            ax.text(*(xy[i] * 1.5), f"{NAMES[name]}\nleads {share.get(name, np.nan):.2f}", ha="center",
+                    va="center", fontsize=11, fontweight="bold", zorder=4)
+        ax.set_title(f"{reg} seconds: {int(np.sum(np.triu(d < edge_us, 1)))} links under {edge_us} µs",
+                     fontsize=14, fontweight="bold")
+        ax.set_xlim(-2.0, 2.0)
+        ax.set_ylim(-1.75, 1.85)
+        ax.set_aspect("equal")
+        ax.axis("off")
+    fig.tight_layout()
+    p = OUT / "fig_network_regimes.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p, out
+
+
+if __name__ == "__main__":
+    for f in (catchup, forest, hmm_panel):
+        print(f())
+    if (ROOT / "results" / "network_regimes_edges.csv").exists():
+        print(network_regimes()[0])
