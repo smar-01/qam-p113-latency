@@ -1,5 +1,5 @@
 # More days: RUNNING
-updated 2026-12-07 05:21:10 ET; 11 days processed
+updated 2026-12-07 07:13:55 ET; 34 days processed
 
 | day | ok | pulled | quote USD | seconds | note |
 |---|---|---|---|---|---|
@@ -17,3 +17,27 @@ updated 2026-12-07 05:21:10 ET; 11 days processed
 | 2026-09-28 | True | already |  | 250 |  |
 | 2026-09-29 | True | already |  | 256 |  |
 | 2026-09-30 | True | already |  | 280 |  |
+| 2026-10-01 | True | already |  | 379 |  |
+| 2026-10-02 | True | already |  | 259 |  |
+| 2026-10-05 | True | already |  | 180 |  |
+| 2026-10-06 | True | already |  | 162 |  |
+| 2026-10-07 | True | already |  | 170 |  |
+| 2026-10-08 | True | already |  | 279 |  |
+| 2026-10-09 | True | already |  | 192 |  |
+| 2026-10-12 | True | already |  | 161 |  |
+| 2026-10-14 | True | already |  | 304 |  |
+| 2026-10-16 | True | already |  | 374 |  |
+| 2026-10-19 | True | already |  | 252 |  |
+| 2026-10-20 | True | already |  | 265 |  |
+| 2026-10-21 | True | already |  | 232 |  |
+| 2026-10-22 | True | already |  | 321 |  |
+| 2026-10-23 | True | already |  | 278 |  |
+| 2026-10-26 | True | already |  | 260 |  |
+| 2026-10-27 | True | already |  | 246 |  |
+| 2026-10-28 | True | already |  | 351 |  |
+| 2026-10-29 | True | already |  | 436 |  |
+| 2026-10-30 | True | already |  | 492 |  |
+| 2026-11-02 | True | already |  | 318 |  |
+| 2026-11-03 | True | already |  | 249 |  |
+| 2026-11-04 | True | already |  | 390 |  |
+| 2026-11-05 | False | already |  | 216 | MemoryError: Unable to allocate 1.52 GiB for an array with shape (4, 50916857) and data type int64 |

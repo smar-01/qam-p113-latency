@@ -12,3 +12,27 @@
 {"day": "2026-09-28", "pulled": "already", "quote_rows": 18712688, "events_ts_recv": 30201095, "events_ts_event": 30201095, "ok": true, "seconds": 250}
 {"day": "2026-09-29", "pulled": "already", "quote_rows": 16389172, "events_ts_recv": 27945760, "events_ts_event": 27945760, "ok": true, "seconds": 256}
 {"day": "2026-09-30", "pulled": "already", "quote_rows": 15996271, "events_ts_recv": 28158510, "events_ts_event": 28158510, "ok": true, "seconds": 280}
+{"day": "2026-10-01", "pulled": "already", "quote_rows": 23731195, "events_ts_recv": 39200760, "events_ts_event": 39200760, "ok": true, "seconds": 379}
+{"day": "2026-10-02", "pulled": "already", "quote_rows": 17718486, "events_ts_recv": 27532915, "events_ts_event": 27532915, "ok": true, "seconds": 259}
+{"day": "2026-10-05", "pulled": "already", "quote_rows": 11789846, "events_ts_recv": 21188870, "events_ts_event": 21188870, "ok": true, "seconds": 180}
+{"day": "2026-10-06", "pulled": "already", "quote_rows": 11769626, "events_ts_recv": 19081405, "events_ts_event": 19081405, "ok": true, "seconds": 162}
+{"day": "2026-10-07", "pulled": "already", "quote_rows": 12477841, "events_ts_recv": 20083485, "events_ts_event": 20083485, "ok": true, "seconds": 170}
+{"day": "2026-10-08", "pulled": "already", "quote_rows": 17805999, "events_ts_recv": 27309890, "events_ts_event": 27309890, "ok": true, "seconds": 279}
+{"day": "2026-10-09", "pulled": "already", "quote_rows": 11800662, "events_ts_recv": 18821970, "events_ts_event": 18821970, "ok": true, "seconds": 192}
+{"day": "2026-10-12", "pulled": "already", "quote_rows": 10662893, "events_ts_recv": 17682605, "events_ts_event": 17682605, "ok": true, "seconds": 161}
+{"day": "2026-10-14", "pulled": "already", "quote_rows": 20759219, "events_ts_recv": 31688785, "events_ts_event": 31688785, "ok": true, "seconds": 304}
+{"day": "2026-10-16", "pulled": "already", "quote_rows": 24038688, "events_ts_recv": 37573320, "events_ts_event": 37573320, "ok": true, "seconds": 374}
+{"day": "2026-10-19", "pulled": "already", "quote_rows": 17368470, "events_ts_recv": 24911110, "events_ts_event": 24911110, "ok": true, "seconds": 252}
+{"day": "2026-10-20", "pulled": "already", "quote_rows": 18269339, "events_ts_recv": 27478990, "events_ts_event": 27478990, "ok": true, "seconds": 265}
+{"day": "2026-10-21", "pulled": "already", "quote_rows": 15481739, "events_ts_recv": 23258090, "events_ts_event": 23258090, "ok": true, "seconds": 232}
+{"day": "2026-10-22", "pulled": "already", "quote_rows": 22307094, "events_ts_recv": 31824145, "events_ts_event": 31824145, "ok": true, "seconds": 321}
+{"day": "2026-10-23", "pulled": "already", "quote_rows": 18005252, "events_ts_recv": 28106610, "events_ts_event": 28106610, "ok": true, "seconds": 278}
+{"day": "2026-10-26", "pulled": "already", "quote_rows": 16583482, "events_ts_recv": 26296285, "events_ts_event": 26296285, "ok": true, "seconds": 260}
+{"day": "2026-10-27", "pulled": "already", "quote_rows": 12382197, "events_ts_recv": 20216170, "events_ts_event": 20216170, "ok": true, "seconds": 246}
+{"day": "2026-10-28", "pulled": "already", "quote_rows": 17474579, "events_ts_recv": 30212785, "events_ts_event": 30212785, "ok": true, "seconds": 351}
+{"day": "2026-10-29", "pulled": "already", "quote_rows": 19240123, "events_ts_recv": 29673115, "events_ts_event": 29673115, "ok": true, "seconds": 436}
+{"day": "2026-10-30", "pulled": "already", "quote_rows": 25145619, "events_ts_recv": 36365045, "events_ts_event": 36365045, "ok": true, "seconds": 492}
+{"day": "2026-11-02", "pulled": "already", "quote_rows": 21172873, "events_ts_recv": 35356125, "events_ts_event": 35356125, "ok": true, "seconds": 318}
+{"day": "2026-11-03", "pulled": "already", "quote_rows": 17492883, "events_ts_recv": 28975710, "events_ts_event": 28975710, "ok": true, "seconds": 249}
+{"day": "2026-11-04", "pulled": "already", "quote_rows": 28663203, "events_ts_recv": 48592515, "events_ts_event": 48592515, "ok": true, "seconds": 390}
+{"day": "2026-11-05", "pulled": "already", "ok": false, "why": "MemoryError: Unable to allocate 1.52 GiB for an array with shape (4, 50916857) and data type int64", "seconds": 216}

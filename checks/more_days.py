@@ -103,22 +103,56 @@ def pull_day(day, client, max_cost, min_free_gb):
     return {"pulled": True, "quote_usd": cost}
 
 
+def load_by_symbol(paths):
+    """Same rows as load_raw(paths, keep_all=True, quality=False), split by symbol while loading.
+
+    12-07: 11-05 (51M quotes) ran out of memory sorting the whole day at once. Every step downstream
+    is per symbol (bbo_changes groups by venue+symbol, realized_vol by symbol), so one symbol's rows,
+    in the same file order, give the same output. bid_raw/ask_raw are unused downstream and dropped.
+    """
+    import databento as db
+    buckets, attrs, bounds = {}, None, set()
+    for path in paths:
+        part = from_store(db.DBNStore.from_file(path), quality=False)
+        bounds.add((part.attrs.get("requested_start_ns"), part.attrs.get("requested_end_ns")))
+        attrs = attrs or dict(part.attrs)
+        part = part.drop(columns=["bid_raw", "ask_raw"])
+        for sym, g in part.groupby("symbol", sort=False, observed=True):
+            buckets.setdefault(str(sym), []).append(g)
+        del part
+        gc.collect()
+    if len(bounds) > 1:
+        raise ValueError("Analyze one aligned requested interval per run; do not carry quotes across dates.")
+    return buckets, attrs or {}
+
+
 def process_day(day):
     out = OUT2 / day
     out.mkdir(parents=True, exist_ok=True)
-    quotes = load_raw(find_raw(DATA / day), keep_all=True, quality=False)
-    if quotes.empty:
+    buckets, attrs = load_by_symbol(find_raw(DATA / day))
+    if not buckets:
         return {"rows": 0, "why": "no quotes (holiday or empty pull)"}
-    rq = bbo_changes(quotes)
-    info = {"quote_rows": int(len(quotes))}
+    rqs, rvs, n = {}, {"ts_recv": {}, "ts_event": {}}, 0
+    for sym in sorted(buckets):  # realized_vol's own groupby order
+        qs = pd.concat(buckets.pop(sym), ignore_index=True)
+        qs.attrs.update(attrs)
+        n += len(qs)
+        rqs[sym] = bbo_changes(qs)
+        for clock in rvs:
+            # max_age_ms=None (12-07): the 250 ms age rule left rv empty on every regular-hours second of MBP-1
+            # data; with it off the current code matches the original realized_vol.csv exactly (checks/rv_backfill.py)
+            rvs[clock][sym] = regimes.realized_vol(qs, clock=clock, max_age_ms=None)
+        del qs
+        gc.collect()
+    info = {"quote_rows": int(n)}
     for clock in ["ts_recv", "ts_event"]:
-        # max_age_ms=None (12-07): the 250 ms age rule left rv empty on every regular-hours second of MBP-1
-        # data; with it off the current code matches the original realized_vol.csv exactly (checks/rv_backfill.py)
-        rv = regimes.label(regimes.realized_vol(quotes, clock=clock, max_age_ms=None), q=0.75)
+        rv = regimes.label(pd.concat([rvs[clock][s] for s in sorted(rvs[clock])], ignore_index=True), q=0.75)
         rv.to_csv(out / f"realized_vol_{clock}.csv", index=False)
         parts = []  # one symbol at a time, text columns as fixed categories: lower peak RAM
         for sym in SYMS:
-            p = latency.pair_latencies(rq[rq.symbol == sym], clock=clock, horizon_ns=10_000_000, min_move=0.0)
+            if sym not in rqs:
+                continue
+            p = latency.pair_latencies(rqs[sym], clock=clock, horizon_ns=10_000_000, min_move=0.0)
             p["regime"] = regimes.tag(p, rv)
             for c, cats in CATS.items():
                 p[c] = pd.Categorical(p[c], categories=cats)
