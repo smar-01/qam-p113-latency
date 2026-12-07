@@ -1,5 +1,5 @@
-# More days: STOPPED (07:17 ET on its 10 GB RAM cap at 11-06; last 7 days rerun with a per-symbol loader)
-updated 2026-12-07 07:13:55 ET; 34 days processed
+# More days: DONE
+updated 2026-12-07 08:36:54 ET; 38 days processed
 
 | day | ok | pulled | quote USD | seconds | note |
 |---|---|---|---|---|---|
@@ -41,3 +41,10 @@ updated 2026-12-07 07:13:55 ET; 34 days processed
 | 2026-11-03 | True | already |  | 249 |  |
 | 2026-11-04 | True | already |  | 390 |  |
 | 2026-11-05 | False | already |  | 216 | MemoryError: Unable to allocate 1.52 GiB for an array with shape (4, 50916857) and data type int64 |
+| 2026-11-05 | False | already |  | 370 | MemoryError: Unable to allocate 522. MiB for an array with shape (68372300,) and data type int64 |
+| 2026-11-06 | True | already |  | 407 |  |
+| 2026-11-09 | True | already |  | 225 |  |
+| 2026-11-10 | False |  |  | 0 | FileExistsError: The file `W:\fordham_p113\data\2026-11-10\BATS.PITCH\mbp-1_2026-11-10_2026-11-11_64a9d54307d32c64020a.dbn.zst.partial` already exists. |
+| 2026-11-11 | True | already |  | 182 |  |
+| 2026-11-12 | True | already |  | 237 |  |
+| 2026-11-13 | False |  |  | 0 | FileExistsError: The file `W:\fordham_p113\data\2026-11-13\XNAS.ITCH\mbp-1_2026-11-13_2026-11-14_9af0a409d917e9281543.dbn.zst.partial` already exists. |

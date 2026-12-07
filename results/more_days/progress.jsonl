@@ -36,3 +36,10 @@
 {"day": "2026-11-03", "pulled": "already", "quote_rows": 17492883, "events_ts_recv": 28975710, "events_ts_event": 28975710, "ok": true, "seconds": 249}
 {"day": "2026-11-04", "pulled": "already", "quote_rows": 28663203, "events_ts_recv": 48592515, "events_ts_event": 48592515, "ok": true, "seconds": 390}
 {"day": "2026-11-05", "pulled": "already", "ok": false, "why": "MemoryError: Unable to allocate 1.52 GiB for an array with shape (4, 50916857) and data type int64", "seconds": 216}
+{"day": "2026-11-05", "pulled": "already", "ok": false, "why": "MemoryError: Unable to allocate 522. MiB for an array with shape (68372300,) and data type int64", "seconds": 370}
+{"day": "2026-11-06", "pulled": "already", "quote_rows": 31787754, "events_ts_recv": 55001855, "events_ts_event": 55001855, "ok": true, "seconds": 407}
+{"day": "2026-11-09", "pulled": "already", "quote_rows": 20265631, "events_ts_recv": 33289475, "events_ts_event": 33289475, "ok": true, "seconds": 225}
+{"day": "2026-11-10", "ok": false, "why": "FileExistsError: The file `W:\\fordham_p113\\data\\2026-11-10\\BATS.PITCH\\mbp-1_2026-11-10_2026-11-11_64a9d54307d32c64020a.dbn.zst.partial` already exists.", "seconds": 0}
+{"day": "2026-11-11", "pulled": "already", "quote_rows": 15420966, "events_ts_recv": 26250330, "events_ts_event": 26250330, "ok": true, "seconds": 182}
+{"day": "2026-11-12", "pulled": "already", "quote_rows": 21591913, "events_ts_recv": 36685180, "events_ts_event": 36685180, "ok": true, "seconds": 237}
+{"day": "2026-11-13", "ok": false, "why": "FileExistsError: The file `W:\\fordham_p113\\data\\2026-11-13\\XNAS.ITCH\\mbp-1_2026-11-13_2026-11-14_9af0a409d917e9281543.dbn.zst.partial` already exists.", "seconds": 0}

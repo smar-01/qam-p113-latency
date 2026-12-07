@@ -1,0 +1,23 @@
+Traceback (most recent call last):
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 228, in main
+    rec.update(futures[day].result())
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 99, in pull_day
+    retry(client.timeseries.get_range, **req, path=tmp)
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 73, in retry
+    return fn(*args, **kw)
+           ^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\databento\historical\api\timeseries.py", line 125, in get_range
+    path = validate_file_write_path(path, "path")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\databento\common\validation.py", line 97, in validate_file_write_path
+    raise FileExistsError(f"The file `{value}` already exists.")
+FileExistsError: The file `W:\fordham_p113\data\2026-11-10\BATS.PITCH\mbp-1_2026-11-10_2026-11-11_64a9d54307d32c64020a.dbn.zst.partial` already exists.

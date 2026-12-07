@@ -1,28 +1,25 @@
 Traceback (most recent call last):
-  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 197, in main
-    else:
-          
-  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 112, in process_day
-    rq = bbo_changes(quotes)
-         ^^^^^^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\qam-p113-latency\p113\load.py", line 81, in bbo_changes
-    q = q.sort_values(["venue", "symbol", clock], kind="stable")
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\frame.py", line 9359, in sort_values
-    new_data = self._mgr.take(
-               ^^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\internals\managers.py", line 1094, in take
-    return self.reindex_indexer(
-           ^^^^^^^^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\internals\managers.py", line 883, in reindex_indexer
-    blk.take_nd(
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\internals\blocks.py", line 1074, in take_nd
-    new_values = algos.take_nd(
-                 ^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\array_algos\take.py", line 127, in take_nd
-    return _take_nd_ndarray(arr, indexer, axis, fill_value, allow_fill)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\array_algos\take.py", line 167, in _take_nd_ndarray
-    out = np.empty(out_shape, dtype=dtype)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-numpy._core._exceptions._ArrayMemoryError: Unable to allocate 1.52 GiB for an array with shape (4, 50916857) and data type int64
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 233, in main
+    rec.update(process_day(day))
+               ^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 156, in process_day
+    p["regime"] = regimes.tag(p, rv)
+                  ^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\p113\regimes.py", line 143, in tag
+    for sym, idx in events.groupby("symbol").groups.items():
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\groupby\groupby.py", line 301, in groups
+    return self._grouper.groups
+           ^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/properties.pyx", line 36, in pandas._libs.properties.CachedProperty.__get__
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\groupby\ops.py", line 762, in groups
+    return self.groupings[0].groups
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "pandas/_libs/properties.pyx", line 36, in pandas._libs.properties.CachedProperty.__get__
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\groupby\grouper.py", line 718, in groups
+    result = {k: self._index.take(v) for k, v in zip(uniques, _result, strict=True)}
+                 ^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\indexes\range.py", line 1622, in take
+    taken = indices.astype(self.dtype, casting="safe")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 522. MiB for an array with shape (68372300,) and data type int64
