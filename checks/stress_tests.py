@@ -268,9 +268,7 @@ def main():
             dec = [pd.qcut(pd.Series(M[s]).rank(method="first"), 10, labels=False).to_numpy() for s in range(3)]
             num, den = np.zeros(NP), np.zeros(NP)
             for d in range(10):
-                Cd, Vd = two_regimes(X, [qmask[s] for s in range(3)],
-                                     None) if False else (None, None)
-                Wc = [np.ones((1, NSEC), np.float32) * ((dec[s] == d) & ~qmask[s]) for s in range(3)]
+                Wc =[np.ones((1, NSEC), np.float32) * ((dec[s] == d) & ~qmask[s]) for s in range(3)]
                 Wt = [np.ones((1, NSEC), np.float32) * ((dec[s] == d) & qmask[s]) for s in range(3)]
                 Cd, Vd = stats(*agg(Wc, X)), stats(*agg(Wt, X))
                 ok = (Cd["n_match"][0] >= MIN_N) & (Vd["n_match"][0] >= MIN_N)
