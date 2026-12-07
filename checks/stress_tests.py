@@ -63,12 +63,14 @@ def rth_start(day):
 
 
 # ---------- counts per regular-hours second ----------
-def counts(day, clock, base=None):
+def counts(day, clock, base=None, save=True):
     """H[sym, pair, sec, bin] eligible moves by latency bin (last bin censored), S = sum log(µs) over
-    matched, M[sym, sec] distinct leader quote moves. Cached to <base>/<day>/stress_<clock>.npz."""
+    matched, M[sym, sec] distinct leader quote moves. Cached to <base>/<day>/stress_<clock>.npz.
+    Distinct moves come from one packed int64 key (12-07: the 4-column pandas de-dup ran the multi-day
+    job past its 8 GB cap)."""
     base = OUT if base is None else base
     cache = base / day / f"stress_{clock}.npz"
-    if cache.exists():
+    if save and cache.exists():
         z = np.load(cache)
         return z["H"], z["S"], z["M"]
     s0 = rth_start(day)

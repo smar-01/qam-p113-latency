@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 181, in main
+    rec.update(process_day(day))
+               ^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 120, in process_day
+    stress_tests.counts(day, clock, base=OUT2)
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\stress_tests.py", line 93, in counts
+    mv = pd.DataFrame({"s": sym, "l": li, "d": sd, "t": t}).drop_duplicates()
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\frame.py", line 8908, in drop_duplicates
+    result = self[-self.duplicated(subset, keep=keep)]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\frame.py", line 9049, in duplicated
+    labels, shape = map(list, zip(*map(f, vals), strict=True))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\pandas\core\frame.py", line 9022, in f
+    return labels.astype("i8"), len(shape)
+           ^^^^^^^^^^^^^^^^^^^
+numpy._core._exceptions._ArrayMemoryError: Unable to allocate 213. MiB for an array with shape (27901465,) and data type int64

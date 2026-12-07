@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 176, in main
+    rec.update(futures[day].result())
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "C:\Users\samtm\AppData\Local\Programs\Python\Python312\Lib\concurrent\futures\thread.py", line 58, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 76, in pull_day
+    cost = sum(client.metadata.get_cost(**r) for r in reqs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\qam-p113-latency\checks\more_days.py", line 76, in <genexpr>
+    cost = sum(client.metadata.get_cost(**r) for r in reqs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\databento\historical\api\metadata.py", line 479, in get_cost
+    response: Response = self._post(
+                         ^^^^^^^^^^^
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\databento\common\http.py", line 113, in _post
+    check_http_error(response)
+  File "C:\fordham-s4-classes\venvs\p113\Lib\site-packages\databento\common\http.py", line 249, in check_http_error
+    raise BentoClientError(
+databento.common.error.BentoClientError: 408 The request transmission timed out.
