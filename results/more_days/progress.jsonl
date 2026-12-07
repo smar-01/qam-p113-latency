@@ -5,3 +5,4 @@
 {"day": "2026-09-22", "pulled": true, "quote_usd": 1.065522909163, "quote_rows": 11917672, "events_ts_recv": 21053860, "events_ts_event": 21053860, "ok": true, "seconds": 420}
 {"day": "2026-09-23", "ok": false, "why": "BentoClientError: 408 The request transmission timed out.", "seconds": 0}
 {"day": "2026-09-24", "pulled": true, "quote_usd": 1.66373500228, "ok": false, "why": "MemoryError: Unable to allocate 210. MiB for an array with shape (27506470,) and data type int64", "seconds": 346}
+{"day": "2026-10-15", "pulled": "already", "quote_rows": 21125769, "events_ts_recv": 31896340, "events_ts_event": 31896340, "ok": true, "seconds": 286}
