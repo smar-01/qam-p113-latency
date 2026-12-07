@@ -151,8 +151,62 @@ def network_regimes(day="2026-10-15", clock="ts_event", edge_us=350):
     return p, out
 
 
+def multiday(clock="ts_event"):
+    """Per-day dots (left) and the day-bootstrap bars M1-M4 (right), from checks/multiday.py's outputs."""
+    md = ROOT / "results" / "more_days"
+    d = pd.read_csv(md / "multiday_days.csv")
+    d = d[d.clock == clock].sort_values("day").reset_index(drop=True)
+    b = pd.read_csv(md / "multiday_bars.csv")
+    b = b[(b.clock == clock) & b.bar.isin(["M1", "M2", "M3", "M4"])].set_index("bar")
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(16, 4.6), dpi=200, gridspec_kw={"width_ratios": [2.1, 1]})
+    x = np.arange(len(d))
+    ax.axhline(0, color=INK, lw=1)
+    ax.scatter(x, (d.geo_ratio - 1) * 100, s=46, color=VOL, zorder=3, label="matched reactions, volatile vs calm")
+    ax.scatter(x, (d.traffic_matched_ratio - 1) * 100, s=40, marker="D", facecolor="none", edgecolor=INK, lw=1.4,
+               zorder=3, label="same comparison at equal quote traffic")
+    for i in np.flatnonzero(~d.new_day.to_numpy()):
+        ax.axvspan(i - 0.45, i + 0.45, color="#E9E1D0", zorder=0)
+    months = d.day.str[5:7].to_numpy()
+    ticks = [i for i in range(len(d)) if i == 0 or months[i] != months[i - 1]]
+    ax.set_xticks(ticks)
+    ax.set_xticklabels([f"{pd.Timestamp(d.day[i]):%b} {pd.Timestamp(d.day[i]).day}" for i in ticks], fontsize=11)
+    ax.set_xlim(-0.8, len(d) - 0.2)
+    ax.set_ylabel("% slower in volatile seconds", fontsize=12)
+    ax.set_title(f"Each trading day ({len(d)} days; shaded = the 3 original days)", fontsize=13, fontweight="bold",
+                 loc="left")
+    ax.grid(axis="y", alpha=0.3)
+    ax.legend(frameon=False, fontsize=10.5, loc="upper right", ncol=2)
+    labels = {"M1": "matched reactions", "M2": "at equal traffic", "M3": "average wait,\nmisses counted",
+              "M4": "HMM state, model\nfrozen on 2 days"}
+    for k, bar in enumerate(["M1", "M2", "M3", "M4"]):
+        r = b.loc[bar]
+        y = 3 - k
+        ok = bool(r["pass"])
+        col = TEAL if ok else "#9A9285"
+        bx.plot([r.lo, r.hi], [y, y], color=col, lw=4, solid_capstyle="round")
+        bx.scatter([r.pct], [y], s=80, color=col, zorder=3)
+        word = ("finding" if ok else "no change") if bar == "M3" else ("PASS" if ok else "FAIL")
+        bx.text(1.02, y, word, transform=bx.get_yaxis_transform(), va="center", fontsize=12, fontweight="bold",
+                color=col)
+    bx.axvline(0, color=INK, lw=1)
+    bx.set_yticks([3, 2, 1, 0])
+    bx.set_yticklabels([labels[k] for k in ["M1", "M2", "M3", "M4"]], fontsize=11)
+    bx.set_ylim(-0.6, 3.6)
+    bx.set_xlabel("% change, new days, 90% day-bootstrap interval", fontsize=11)
+    bx.set_title(f"Bars set before the run ({int(b.n_days.iloc[0])} new days)", fontsize=13, fontweight="bold",
+                 loc="left")
+    bx.grid(axis="x", alpha=0.3)
+    fig.tight_layout()
+    p = OUT / "fig_multiday.png"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
 if __name__ == "__main__":
     for f in (catchup, forest, hmm_panel):
         print(f())
     if (ROOT / "results" / "network_regimes_edges.csv").exists():
         print(network_regimes()[0])
+    if (ROOT / "results" / "more_days" / "multiday_bars.csv").exists():
+        print(multiday())
