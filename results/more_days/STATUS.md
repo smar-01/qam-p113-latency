@@ -1,4 +1,4 @@
-# More days: RUNNING
+# More days: STOPPED (07:17 ET on its 10 GB RAM cap at 11-06; last 7 days rerun with a per-symbol loader)
 updated 2026-12-07 07:13:55 ET; 34 days processed
 
 | day | ok | pulled | quote USD | seconds | note |
