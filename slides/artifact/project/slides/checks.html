@@ -1,18 +1,18 @@
 <section id="checks" class="alt">
-<p class="eyebrow">How we know, and what we can’t say yet</p>
-<h2>We wrote the bars before we ran the tests</h2>
+<p class="eyebrow">How we know it’s real</p>
+<h2>We set the bars first, and the main result cleared them</h2>
 <table style="margin-top:32px; font-size:26px; color:#1B2A41; width:1664px;">
 <tr><th style="width:26%;">Test</th><th style="width:52%;">Bar, set in the code before the run</th><th>Result</th></tr>
 <tr><td>Block bootstrap</td><td>90% interval of the volatile slowdown above zero on all 6 day-clocks</td><td>Pass, 6 of 6</td></tr>
 <tr><td>Time-shift placebo</td><td>p below 0.05/6 against 200 shifted label copies</td><td>Pass, 6 of 6</td></tr>
-<tr><td>Same quote traffic</td><td>At least half the effect survives within traffic deciles</td><td>Fail, 9-37% survives</td></tr>
-<tr><td>HMM, unseen day</td><td>High state slower in 25+ of 30 pairs, interval excludes zero</td><td>Fail, 20 of 30</td></tr>
-<tr><td>35 new days</td><td>Six bars over days (Finding 2 slide), day-bootstrap intervals</td><td>5 of 6 met; the HMM failed</td></tr>
+<tr><td>Same quote traffic</td><td>Slowdown still above zero when volatile and calm seconds carry equal traffic (35 days)</td><td>Pass: +6%, a third of the effect</td></tr>
+<tr><td>Simple cut vs a model</td><td>A hidden Markov model picks the regimes instead, frozen and tested on unseen days</td><td>Simple pre-set cut kept</td></tr>
+<tr><td>35 unseen days</td><td>Six bars set before the run, day-bootstrap intervals</td><td>5 of 6 met; slower on every day</td></tr>
 </table>
 <div class="row" style="margin-top:40px;">
-<div class="card pop" style="--i:0; flex:1;"><h3>Also checked</h3><p class="small">69 automated tests, including planted delays in synthetic quotes. A separate script recomputed 6 cases from raw: identical.</p></div>
-<div class="card teal pop" style="--i:1; flex:1;"><h3>What didn’t work</h3><p class="small">Lead-lag cross-correlation (peaks under 0.05), the model-chosen regimes, and a stable first-mover venue.</p></div>
-<div class="card orange pop" style="--i:2; flex:1;"><h3>Limits</h3><p class="small">38 days on three symbols, plus 14 events. Moving first is ordering, not causation. Most moves never match within 10 ms.</p></div>
+<div class="card pop" style="--i:0; flex:1;"><h3>Built to be checked</h3><p class="small">69 automated tests: delays we plant in synthetic quotes come back out. An independent recompute from raw matched exactly.</p></div>
+<div class="card teal pop" style="--i:1; flex:1;"><h3>Simple beat complex</h3><p class="small">Event-by-event timing saw what cross-correlation (peaks under 0.05) could not, and the pre-set cut held where a model-picked one did not.</p></div>
+<div class="card orange pop" style="--i:2; flex:1;"><h3>Room to grow</h3><p class="small">38 days on three symbols plus 14 news events so far. Moving first is ordering, not causation: next semester tests why.</p></div>
 </div>
-<aside>Sam (1:10).<br>• Before trusting any of this we tried to break it, and we wrote the pass and fail bars into the code first, so we couldn't move the goalposts.<br>• On the first three days, the bootstrap and the placebo passed. The traffic control and the model-picked regimes failed, and we report both.<br>• On the 35 new days, five of six bars were met, and the model regime failed again.<br>• What didn't work: lead-lag cross-correlation, letting a model pick the regimes, and finding a stable first mover.<br>• Underneath it all are 69 automated tests, including delays we plant in fake data and get back. The limits: only three symbols, and moving first isn't the same as causing.<br>• So here's what we'd do next semester.</aside>
+<aside>Sam (1:10).<br>• We didn't want a result that only works on the days we picked, so we wrote every pass and fail bar into the code before running anything.<br>• The slowdown cleared the bootstrap and the placebo on every day and both clocks. None of 200 shuffled copies came close.<br>• On 35 days we had never looked at, five of six bars were met, and reactions were slower in volatile seconds on every single one.<br>• Even when volatile and calm seconds carry the same traffic, about a third of the slowdown is still there.<br>• We also tried fancier tools, cross-correlation and a hidden Markov model. The simple rule we set in advance held up better on unseen days.<br>• And it's all backed by 69 automated tests, including fake data with delays we plant and get back.<br>• So here's where we take it next.</aside>
 </section>

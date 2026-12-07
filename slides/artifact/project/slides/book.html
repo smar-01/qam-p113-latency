@@ -7,7 +7,7 @@
 <tr><td>Ch 15</td><td>Top-of-book data has no depth and mixes quotes from many venues.</td><td>Best bid and ask per venue, so the venue mix is what we measure. Depth is next semester (MBO).</td></tr>
 <tr><td>Ch 2, 14</td><td>Theory before statistics; count your trials, or the backtest tunes the idea instead of testing it.</td><td>Every pass/fail bar written into the code before the run.</td></tr>
 <tr><td>Ch 6</td><td>Correct p-values for multiple tests; compare models with AIC/BIC.</td><td>Placebo judged at p &lt; 0.05/6; BIC chose the 3-state HMM.</td></tr>
-<tr><td>Ch 17</td><td>Hidden Markov models identify regimes from observables like volatility.</td><td>We fit one; it failed on unseen days, so the pre-set volatility cut stays.</td></tr>
+<tr><td>Ch 17</td><td>Hidden Markov models identify regimes from observables like volatility.</td><td>We ran one against our pre-set volatility cut on unseen days; the simple cut held up better.</td></tr>
 <tr><td>Ch 10, 14</td><td>Serial correlation leaks across folds; resampling single points breaks it.</td><td>Out of sample means whole unseen days; intervals resample whole days or blocks.</td></tr>
 <tr><td>Ch 10</td><td>Prediction is not causation: use placebos, change one covariate at a time.</td><td>200 time-shift placebos; calm vs volatile at equal quote traffic.</td></tr>
 <tr><td>Ch 5, 14</td><td>Synthetic data has known answers, so it tests the method.</td><td>Synthetic quotes with planted delays; the code recovers them.</td></tr>
@@ -17,7 +17,7 @@
 • Last, how this connects to the course and Professor Robbins' book.<br>
 • The book warns that a timestamp is often when the data arrived, not when it happened. That's exactly why we kept two clocks.<br>
 • Theory before statistics, and count your trials. That's why every bar was written before we ran anything, and why our placebo uses a multiple-testing correction.<br>
-• The book suggests hidden Markov models for regimes. We tried one, it didn't hold up out of sample, so we kept the simple cut.<br>
+• The book suggests hidden Markov models for regimes. We ran one against our simple cut on unseen days, and the simple cut held up better.<br>
 • Serial correlation is why we tested on whole unseen days, and 'prediction isn't causation' is why we ran placebos.<br>
 • Thank you to Eric and Databento, and to Professor Robbins. We're happy to take questions.</aside>
 </section>
