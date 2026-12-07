@@ -74,7 +74,7 @@ def forest(clock="ts_event"):
         ax.set_title(f"volatile vs calm: {title}", fontsize=14, fontweight="bold")
         ax.set_xlabel("% change, with 90% block-bootstrap interval", fontsize=12)
     axes[0].plot([], [], "D", color="#FFFDF8", mec=INK, ms=10, mew=2, label="same quote traffic (within deciles)")
-    axes[0].legend(frameon=False, fontsize=11, loc="lower right")
+    axes[0].legend(frameon=False, fontsize=11, loc=(0.0, 0.14))
     axes[0].set_yticks(y)
     axes[0].set_yticklabels([lab for lab, _, _ in rows], fontsize=12)
     fig.tight_layout()
