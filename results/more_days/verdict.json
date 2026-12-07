@@ -1,0 +1,14 @@
+{
+  "ts_event": {
+    "M1": true,
+    "M2": true,
+    "M3": true,
+    "M4": false
+  },
+  "ts_recv": {
+    "M1": true,
+    "M2": true,
+    "M3": true,
+    "M4": false
+  }
+}

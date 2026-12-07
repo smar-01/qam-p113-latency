@@ -175,7 +175,10 @@ def multiday(clock="ts_event"):
     ax.set_title(f"Each trading day ({len(d)} days; shaded = the 3 original days)", fontsize=13, fontweight="bold",
                  loc="left")
     ax.grid(axis="y", alpha=0.3)
-    ax.legend(frameon=False, fontsize=10.5, loc="upper right", ncol=2)
+    lo = min(-2.0, float((d.traffic_matched_ratio.min() - 1) * 100) - 1.5)
+    hi = float((d.geo_ratio.max() - 1) * 100)
+    ax.set_ylim(lo, hi + (hi - lo) * 0.28)  # headroom for the legend
+    ax.legend(frameon=False, fontsize=10.5, loc="upper left", ncol=2)
     labels = {"M1": "matched reactions", "M2": "at equal traffic", "M3": "average wait,\nmisses counted",
               "M4": "HMM state, model\nfrozen on 2 days"}
     for k, bar in enumerate(["M1", "M2", "M3", "M4"]):
