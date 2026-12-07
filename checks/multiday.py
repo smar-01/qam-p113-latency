@@ -155,6 +155,11 @@ def report(df, K, bic):
         bh = boot_days(np.log(g.hmm_geo_ratio), rng)
         m4 = (g.hmm_geo_ratio > 1).mean() >= 0.8 and bh[1] > 0
         verdict[clock] = dict(M1=m1, M2=bt[1] > 0, M3=(br[1] > 0) or (br[2] < 0), M4=m4)
+        for bar, t, share in (("M1", b, (g.geo_ratio > 1).mean()), ("M2", bt, (g.traffic_matched_ratio > 1).mean()),
+                              ("M3", br, (g.rmst_ratio > 1).mean()), ("M4", bh, (g.hmm_geo_ratio > 1).mean())):
+            bars.append({"clock": clock, "bar": bar, "n_days": len(g), "pct": (np.exp(t[0]) - 1) * 100,
+                         "lo": (np.exp(t[1]) - 1) * 100, "hi": (np.exp(t[2]) - 1) * 100,
+                         "share_days_above": share, "pass": bool(verdict[clock][bar])})
         ex = lambda t: f"{(np.exp(t[0]) - 1) * 100:+.1f}% [{(np.exp(t[1]) - 1) * 100:+.1f}%, {(np.exp(t[2]) - 1) * 100:+.1f}%]"
         out += [f"## {clock}, new days (n={len(g)})",
                 f"- M1 matched latency, volatile vs calm: {ex(b)}; above 1 on {(g.geo_ratio > 1).mean():.0%} of days -> {'PASS' if m1 else 'FAIL'}",
