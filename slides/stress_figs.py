@@ -138,10 +138,10 @@ def network_regimes(day="2026-10-15", clock="ts_event", edge_us=350):
             ax.scatter(*xy[i], s=5000 * share.get(name, 0.5), color="#F2B07B", edgecolor=INK, lw=1.5, zorder=3)
             ax.text(*(xy[i] * 1.5), f"{NAMES[name]}\nleads {share.get(name, np.nan):.2f}", ha="center",
                     va="center", fontsize=11, fontweight="bold", zorder=4)
-        ax.set_title(f"{reg} seconds: {int(np.sum(np.triu(d < edge_us, 1)))} links under {edge_us} µs",
-                     fontsize=14, fontweight="bold")
+        ax.text(0, 2.05, f"{reg} seconds: {int(np.sum(np.triu(d < edge_us, 1)))} links under {edge_us} µs",
+                ha="center", va="center", fontsize=15, fontweight="bold")
         ax.set_xlim(-2.0, 2.0)
-        ax.set_ylim(-1.75, 1.85)
+        ax.set_ylim(-1.75, 2.2)
         ax.set_aspect("equal")
         ax.axis("off")
     fig.tight_layout()
