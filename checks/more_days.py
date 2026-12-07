@@ -1,0 +1,178 @@
+"""Pull and process many more days with the same pipeline functions, unattended. Written 2026-12-07.
+
+Sam, 2026-12-07: "three days is definitely not enough ... just download more data". Databento gave the
+project its data free (Eric Duncan; Sam 12-07: "We have been given unlimited data by Eric").
+
+Per day, in order (stops cleanly at --deadline, or before a pull if C: has under --min-free-gb):
+ 1. pull MBP-1 for AAPL, SPY, MSFT on the 6 default venues into data/<day>/<DATASET>/ (skipped if the
+    day's raw is already there). A day quoted above --max-day-cost USD is skipped, not bought.
+ 2. load the raw once; per clock (ts_recv, ts_event): realized vol (current p113.regimes code, the
+    quality-aware version merged 11-02), reaction latencies (p113.latency.pair_latencies), and the
+    summary, matrix and leadership-share CSVs, into outputs_v2/<day>/. Lead-lag curves, event studies
+    and figures are skipped: the multi-day tests do not use them.
+ 3. per-second counts for the stress tests (checks/stress_tests.counts, compressed), then the
+    latency_events parquet is deleted: it is derived, about 0.4 GB per clock-day, and rebuilt from raw.
+ 4. one line per day in results/more_days/progress.jsonl and results/more_days/STATUS.md rewritten.
+The 3 original days are rerun first on the same code so every day in the multi-day test matches.
+
+Run:  C:/fordham-s4-classes/venvs/p113/Scripts/python.exe checks/more_days.py --deadline "2026-12-07 13:00"
+"""
+import argparse
+import json
+import shutil
+import sys
+import time
+import traceback
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "checks"))
+
+import pull  # noqa: E402
+from p113 import latency, regimes  # noqa: E402
+from p113.load import bbo_changes, find_raw, load_raw  # noqa: E402
+import stress_tests  # noqa: E402
+
+OUT2 = ROOT / "outputs_v2"
+RES = ROOT / "results" / "more_days"
+SYMS = ["AAPL", "SPY", "MSFT"]
+ORIGINAL = ["2026-08-04", "2026-10-13", "2026-10-15"]
+
+
+def trading_days(start, end):
+    d, out = date.fromisoformat(start), []
+    while d <= date.fromisoformat(end):
+        if d.weekday() < 5:
+            out.append(d.isoformat())
+        d += timedelta(days=1)
+    return out
+
+
+def log(msg):
+    print(f"[{datetime.now():%H:%M:%S}] {msg}", flush=True)
+
+
+def have_raw(day):
+    return len(find_raw(ROOT / "data" / day)) == len(pull.DEFAULT_DATASETS)
+
+
+def pull_day(day, client, max_cost):
+    nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
+    reqs = [pull.request_identity(d, "mbp-1", day, nxt, SYMS) for d in pull.DEFAULT_DATASETS]
+    cost = sum(client.metadata.get_cost(**r) for r in reqs)
+    if cost > max_cost:
+        return {"pulled": False, "quote_usd": cost, "why": f"quote {cost:.2f} above {max_cost}"}
+    for d, req in zip(pull.DEFAULT_DATASETS, reqs):
+        folder = ROOT / "data" / day / d
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / pull.out_path(d, "mbp-1", day, nxt, SYMS).name
+        if path.exists() and path.with_name(path.name + ".json").exists():
+            continue
+        tmp = path.with_name(path.name + ".partial")
+        client.timeseries.get_range(**req, path=tmp)
+        tmp.replace(path)
+        receipt = {"request": req, "complete": True, "file_size_bytes": path.stat().st_size}
+        path.with_name(path.name + ".json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    return {"pulled": True, "quote_usd": cost}
+
+
+def process_day(day):
+    out = OUT2 / day
+    out.mkdir(parents=True, exist_ok=True)
+    quotes = load_raw(find_raw(ROOT / "data" / day), keep_all=True, quality=False)
+    if quotes.empty:
+        return {"rows": 0, "why": "no quotes (holiday or empty pull)"}
+    rq = bbo_changes(quotes)
+    info = {"quote_rows": int(len(quotes))}
+    for clock in ["ts_recv", "ts_event"]:
+        rv = regimes.label(regimes.realized_vol(quotes, clock=clock, max_age_ms=250), q=0.75)
+        rv.to_csv(out / f"realized_vol_{clock}.csv", index=False)
+        lat = latency.pair_latencies(rq, clock=clock, horizon_ns=10_000_000, min_move=0.0)
+        lat["regime"] = regimes.tag(lat, rv)
+        lat.to_parquet(out / f"latency_events_{clock}.parquet", index=False)
+        s = latency.summarize(lat)
+        s.to_csv(out / f"latency_summary_{clock}.csv", index=False)
+        latency.latency_matrix(s).to_csv(out / f"latency_matrix_{clock}.csv")
+        latency.leadership_share(s).to_csv(out / f"leadership_share_{clock}.csv")
+        info[f"events_{clock}"] = int(len(lat))
+        del lat
+        stress_tests.counts(day, clock, base=OUT2)
+        (out / f"latency_events_{clock}.parquet").unlink()
+    del quotes, rq
+    return info
+
+
+def status(lines, final=None):
+    done = [x for x in lines if x.get("ok")]
+    txt = [f"# More days: {'DONE' if final == 'done' else 'FAILED' if final == 'failed' else 'RUNNING'}",
+           f"updated {datetime.now():%Y-%m-%d %H:%M:%S} ET; {len(done)} days processed",
+           "", "| day | ok | pulled | quote USD | seconds | note |", "|---|---|---|---|---|---|"]
+    for x in lines:
+        txt.append(f"| {x['day']} | {x.get('ok')} | {x.get('pulled', '')} | {x.get('quote_usd', '')} | "
+                   f"{x.get('seconds', '')} | {x.get('why', '')} |")
+    (RES / "STATUS.md").write_text("\n".join(txt), encoding="utf-8")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", default="2026-09-21")
+    ap.add_argument("--end", default="2026-11-13")
+    ap.add_argument("--days", nargs="*")
+    ap.add_argument("--deadline", default="2026-12-07 13:00")
+    ap.add_argument("--min-free-gb", type=float, default=45)
+    ap.add_argument("--max-day-cost", type=float, default=5)
+    a = ap.parse_args()
+    RES.mkdir(parents=True, exist_ok=True)
+    deadline = datetime.fromisoformat(a.deadline)
+    days = a.days or (ORIGINAL + [d for d in trading_days(a.start, a.end) if d not in ORIGINAL])
+    prog = RES / "progress.jsonl"
+    lines = [json.loads(x) for x in prog.read_text().splitlines()] if prog.exists() else []
+    done = {x["day"] for x in lines if x.get("ok")}
+    import os
+    import databento as db
+    client = db.Historical(os.environ["DATABENTO_API_KEY"])
+    final = "done"
+    for day in days:
+        if day in done:
+            continue
+        if datetime.now() > deadline:
+            log("deadline reached, stopping")
+            break
+        t0 = time.time()
+        rec = {"day": day}
+        try:
+            if not have_raw(day):
+                free = shutil.disk_usage("C:\\").free / 1e9
+                if free < a.min_free_gb:
+                    rec.update(ok=False, why=f"C: free {free:.0f} GB under {a.min_free_gb}; stopped")
+                    lines.append(rec)
+                    final = "failed"
+                    break
+                rec.update(pull_day(day, client, a.max_day_cost))
+                if not rec["pulled"]:
+                    rec["ok"] = False
+                    lines.append(rec)
+                    continue
+            log(f"{day}: processing")
+            rec.update(process_day(day))
+            rec["ok"] = rec.get("rows", 1) != 0
+        except Exception as e:  # one bad day must not stop the night
+            rec.update(ok=False, why=f"{type(e).__name__}: {e}"[:300])
+            (RES / f"error_{day}.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        rec["seconds"] = round(time.time() - t0)
+        log(f"{day}: {rec}")
+        lines.append(rec)
+        with prog.open("a") as f:
+            f.write(json.dumps(rec) + "\n")
+        status(lines)
+    status(lines, final)
+    log(f"finished: {final}")
+
+
+if __name__ == "__main__":
+    main()
