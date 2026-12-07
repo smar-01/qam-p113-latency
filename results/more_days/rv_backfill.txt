@@ -9,3 +9,4 @@
 2026-12-07 05:19:50 2026-09-28 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.5275}, 123 s
 2026-12-07 05:21:50 2026-10-15 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.4469}, 120 s
 2026-12-07 05:24:19 2026-09-29 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.4773}, 146 s
+2026-12-07 05:26:05 2026-09-30 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.5386}, 106 s
