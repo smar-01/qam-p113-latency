@@ -63,16 +63,17 @@ def rth_start(day):
 
 
 # ---------- counts per regular-hours second ----------
-def counts(day, clock):
+def counts(day, clock, base=None):
     """H[sym, pair, sec, bin] eligible moves by latency bin (last bin censored), S = sum log(µs) over
-    matched, M[sym, sec] distinct leader quote moves. Cached to outputs/<day>/stress_<clock>.npz."""
-    cache = OUT / day / f"stress_{clock}.npz"
+    matched, M[sym, sec] distinct leader quote moves. Cached to <base>/<day>/stress_<clock>.npz."""
+    base = OUT if base is None else base
+    cache = base / day / f"stress_{clock}.npz"
     if cache.exists():
         z = np.load(cache)
         return z["H"], z["S"], z["M"]
     s0 = rth_start(day)
     s1 = s0 + NSEC * 1_000_000_000
-    tb = pq.read_table(OUT / day / f"latency_events_{clock}.parquet",
+    tb = pq.read_table(base / day / f"latency_events_{clock}.parquet",
                        columns=["leader", "follower", "symbol", "side", "t", "latency_ns", "status"],
                        filters=[("t", ">=", s0), ("t", "<", s1)],
                        read_dictionary=["leader", "follower", "symbol", "side", "status"])
