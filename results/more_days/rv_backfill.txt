@@ -3,3 +3,8 @@
 2026-12-07 04:58:14 2026-09-22 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.4918}, 76 s
 2026-12-07 04:59:18 2026-10-13 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.4958}, 63 s
 2026-12-07 05:00:37 2026-08-04 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.1951}, 79 s
+2026-12-07 05:02:35 2026-09-23 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.5101}, 84 s
+2026-12-07 05:15:38 2026-09-24 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.5836}, 130 s
+2026-12-07 05:17:47 2026-09-25 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.44}, 129 s
+2026-12-07 05:19:50 2026-09-28 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.5275}, 123 s
+2026-12-07 05:21:50 2026-10-15 rv recomputed, max_age_ms=None, regular-hours coverage {'ts_recv': 1.0, 'ts_event': 0.4469}, 120 s

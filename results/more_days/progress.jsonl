@@ -7,3 +7,8 @@
 {"day": "2026-09-24", "pulled": true, "quote_usd": 1.66373500228, "ok": false, "why": "MemoryError: Unable to allocate 210. MiB for an array with shape (27506470,) and data type int64", "seconds": 346}
 {"day": "2026-10-15", "pulled": "already", "quote_rows": 21125769, "events_ts_recv": 31896340, "events_ts_event": 31896340, "ok": true, "seconds": 286}
 {"day": "2026-09-23", "pulled": true, "quote_usd": 1.411019057036, "quote_rows": 15781981, "events_ts_recv": 26254140, "events_ts_event": 26254140, "ok": true, "seconds": 256}
+{"day": "2026-09-24", "pulled": "already", "quote_rows": 18608561, "events_ts_recv": 31123875, "events_ts_event": 31123875, "ok": true, "seconds": 295}
+{"day": "2026-09-25", "pulled": "already", "quote_rows": 17715054, "events_ts_recv": 29925365, "events_ts_event": 29925365, "ok": true, "seconds": 243}
+{"day": "2026-09-28", "pulled": "already", "quote_rows": 18712688, "events_ts_recv": 30201095, "events_ts_event": 30201095, "ok": true, "seconds": 250}
+{"day": "2026-09-29", "pulled": "already", "quote_rows": 16389172, "events_ts_recv": 27945760, "events_ts_event": 27945760, "ok": true, "seconds": 256}
+{"day": "2026-09-30", "pulled": "already", "quote_rows": 15996271, "events_ts_recv": 28158510, "events_ts_event": 28158510, "ok": true, "seconds": 280}

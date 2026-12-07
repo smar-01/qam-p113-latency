@@ -96,7 +96,9 @@ def main():
     RES.mkdir(parents=True, exist_ok=True)
     days = sorted(p.name for p in base.iterdir()
                   if (p / "stress_ts_event.npz").exists() and (p / "stress_ts_recv.npz").exists())
-    print(f"{len(days)} days with both clocks: {days[0]} .. {days[-1]}")
+    # a day enters only once checks/rv_backfill.py has filled its rv (12-07, issue #8)
+    days = [d for d in days if np.isfinite(regime_v2(base, d)[2][0]).all()]
+    print(f"{len(days)} days with both clocks and rv: {days[0]} .. {days[-1]}")
     # frozen HMM, refit on this pipeline's 08-04 and 10-13
     feats = {}
     for day in days:
