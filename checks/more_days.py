@@ -115,7 +115,7 @@ def process_day(day):
 
 def status(lines, final=None):
     done = [x for x in lines if x.get("ok")]
-    txt = [f"# More days: {'DONE' if final == 'done' else 'FAILED' if final == 'failed' else 'RUNNING'}",
+    txt = [f"# More days: {(final or 'running').upper()}",
            f"updated {datetime.now():%Y-%m-%d %H:%M:%S} ET; {len(done)} days processed",
            "", "| day | ok | pulled | quote USD | seconds | note |", "|---|---|---|---|---|---|"]
     for x in lines:
