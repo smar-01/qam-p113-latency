@@ -90,7 +90,7 @@ def pull_day(day, client, max_cost, min_free_gb):
 def process_day(day):
     out = OUT2 / day
     out.mkdir(parents=True, exist_ok=True)
-    quotes = load_raw(find_raw(ROOT / "data" / day), keep_all=True, quality=False)
+    quotes = load_raw(find_raw(DATA / day), keep_all=True, quality=False)
     if quotes.empty:
         return {"rows": 0, "why": "no quotes (holiday or empty pull)"}
     rq = bbo_changes(quotes)
