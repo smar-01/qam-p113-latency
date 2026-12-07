@@ -166,7 +166,7 @@ def process_day(day):
         latency.leadership_share(s).to_csv(out / f"leadership_share_{clock}.csv")
         info[f"events_{clock}"] = int(len(lat))
         del lat
-    del quotes, rq, rv  # 12-07: counts ran with the raw still loaded and hit the 8 GB cap
+    del rqs, rvs, rv  # 12-07: counts ran with the raw still loaded and hit the 8 GB cap
     gc.collect()
     for clock in ["ts_recv", "ts_event"]:
         stress_tests.counts(day, clock, base=OUT2)
