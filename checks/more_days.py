@@ -65,6 +65,18 @@ def have_raw(day):
     return len(find_raw(DATA / day)) == len(pull.DEFAULT_DATASETS)
 
 
+def retry(fn, *args, tries=4, **kw):
+    """Databento's transient errors (12-07: a 408 on get_cost lost 2026-09-23) get three more tries."""
+    for i in range(tries):
+        try:
+            return fn(*args, **kw)
+        except Exception as e:
+            transient = any(s in str(e) for s in ("408", "429", "500", "502", "503", "504", "timed out", "Connection"))
+            if i == tries - 1 or not transient:
+                raise
+            time.sleep(30 * (i + 1))
+
+
 def pull_day(day, client, max_cost, min_free_gb):
     if have_raw(day):
         return {"pulled": "already"}
