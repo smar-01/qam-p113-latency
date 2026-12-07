@@ -59,17 +59,22 @@ def log(msg):
 
 
 def have_raw(day):
-    return len(find_raw(ROOT / "data" / day)) == len(pull.DEFAULT_DATASETS)
+    return len(find_raw(DATA / day)) == len(pull.DEFAULT_DATASETS)
 
 
-def pull_day(day, client, max_cost):
+def pull_day(day, client, max_cost, min_free_gb):
+    if have_raw(day):
+        return {"pulled": "already"}
+    free = shutil.disk_usage(str(DATA.anchor)).free / 1e9
+    if free < min_free_gb:
+        return {"pulled": False, "why": f"{DATA.anchor} free {free:.0f} GB under {min_free_gb}"}
     nxt = (date.fromisoformat(day) + timedelta(days=1)).isoformat()
     reqs = [pull.request_identity(d, "mbp-1", day, nxt, SYMS) for d in pull.DEFAULT_DATASETS]
     cost = sum(client.metadata.get_cost(**r) for r in reqs)
     if cost > max_cost:
         return {"pulled": False, "quote_usd": cost, "why": f"quote {cost:.2f} above {max_cost}"}
     for d, req in zip(pull.DEFAULT_DATASETS, reqs):
-        folder = ROOT / "data" / day / d
+        folder = DATA / day / d
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / pull.out_path(d, "mbp-1", day, nxt, SYMS).name
         if path.exists() and path.with_name(path.name + ".json").exists():
