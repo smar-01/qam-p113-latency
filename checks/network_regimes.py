@@ -18,13 +18,15 @@ OUT = ROOT / "outputs"
 MIN_MATCHED = 30  # a pair-regime median needs at least this many matched cases
 
 
-def hm(ns):
-    return pd.to_datetime(ns, utc=True).dt.tz_convert("America/New_York").dt.strftime("%H:%M")
+def rth(day, t):
+    """09:30:00-15:59:59 ET, by integer bounds (strftime on 30M rows takes most of an hour)."""
+    s0 = pd.Timestamp(f"{day} 09:30", tz="America/New_York").value
+    return (t >= s0) & (t < s0 + 23_400 * 1_000_000_000)
 
 
 def regimes(day):
     rv = pd.read_csv(OUT / day / "realized_vol.csv").dropna(subset=["rv"])
-    rv = rv[hm(rv.t).between("09:30", "15:59")].copy()
+    rv = rv[rth(day, rv.t)].copy()
     rv["sec"] = rv.t // 1_000_000_000
     rv["volatile"] = rv.rv >= rv.groupby("symbol").rv.transform(lambda s: s.quantile(0.75))
     return rv[["symbol", "sec", "volatile"]]
