@@ -183,6 +183,11 @@ def report(df, K, bic):
             f"median pair {ev.median_pair_us.min():.0f}-{ev.median_pair_us.max():.0f} µs",
             f"- HMM: K={K}, BIC {', '.join(f'K={k}: {v:,.0f}' for k, v in bic.items())}", "",
             "## Per day", "", df.round(3).to_string(index=False)]
+    bars += [{"clock": "ts_event", "bar": "M5", "n_days": len(ev), "pct": rho, "lo": np.nan, "hi": p,
+              "share_days_above": np.nan, "pass": bool(p < 0.05)},
+             {"clock": "ts_event", "bar": "M6", "n_days": len(ev), "pct": lead * 100, "lo": ev.xnas_share.min(),
+              "hi": ev.xnas_share.max(), "share_days_above": lead, "pass": bool(lead >= 0.9)}]
+    pd.DataFrame(bars).to_csv(RES / "multiday_bars.csv", index=False)  # M5: pct = Spearman rho, hi = p
     (RES / "MULTIDAY.md").write_text("\n".join(out), encoding="utf-8")
     json.dump({c: {k: bool(v) for k, v in d.items()} for c, d in verdict.items()},
               open(RES / "verdict.json", "w"), indent=2)
