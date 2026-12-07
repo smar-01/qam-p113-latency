@@ -43,6 +43,9 @@ DATA = ROOT / "data"  # replaced by --data-root
 RES = ROOT / "results" / "more_days"
 SYMS = ["AAPL", "SPY", "MSFT"]
 ORIGINAL = ["2026-08-04", "2026-10-13", "2026-10-15"]
+VENUES6 = ["ARCX", "BATS", "EDGX", "IEXG", "XNAS", "XNYS"]
+CATS = {"leader": VENUES6, "follower": VENUES6, "symbol": SYMS, "side": ["bid", "ask"],
+        "status": ["matched", "censored", "already"], "regime": ["calm", "volatile", "unknown"]}
 
 
 def trading_days(start, end):
