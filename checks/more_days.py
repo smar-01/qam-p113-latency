@@ -161,7 +161,7 @@ def main():
     ap.add_argument("--deadline", default="2026-12-07 13:00")
     ap.add_argument("--min-free-gb", type=float, default=100)
     ap.add_argument("--max-day-cost", type=float, default=5)
-    ap.add_argument("--pull-workers", type=int, default=2)
+    ap.add_argument("--pull-workers", type=int, default=1)
     a = ap.parse_args()
     DATA, OUT2 = a.data_root, a.out_root
     DATA.mkdir(parents=True, exist_ok=True)
