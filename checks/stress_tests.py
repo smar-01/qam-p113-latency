@@ -81,21 +81,23 @@ def counts(day, clock, base=None, save=True):
                        read_dictionary=["leader", "follower", "symbol", "side", "status"])
     df = tb.to_pandas()
     del tb
-    sym = df.symbol.cat.set_categories(SYMS).cat.codes.to_numpy().astype(np.int64)
-    li = df.leader.cat.set_categories(V).cat.codes.to_numpy().astype(np.int64)
-    fi = df.follower.cat.set_categories(V).cat.codes.to_numpy().astype(np.int64)
-    sd = df.side.cat.codes.to_numpy().astype(np.int64)
-    t = df.t.to_numpy()
-    sec = (t - s0) // 1_000_000_000
+    sym = df.symbol.cat.set_categories(SYMS).cat.codes.to_numpy().astype(np.int8)
+    li = df.leader.cat.set_categories(V).cat.codes.to_numpy().astype(np.int8)
+    fi = df.follower.cat.set_categories(V).cat.codes.to_numpy().astype(np.int8)
+    sd = df.side.cat.codes.to_numpy().astype(np.int8)
+    dt = df.t.to_numpy() - s0  # ns since 09:30, under 2**45
     matched = (df.status == "matched").to_numpy()
     already = (df.status == "already").to_numpy()
     lat = df.latency_ns.to_numpy() / 1e3
     del df
-    assert (sym >= 0).all() and (li >= 0).all() and (fi >= 0).all()
-    mv = pd.DataFrame({"s": sym, "l": li, "d": sd, "t": t}).drop_duplicates()
-    M = np.bincount(mv.s.to_numpy() * NSEC + (mv.t.to_numpy() - s0) // 1_000_000_000,
+    assert (sym >= 0).all() and (li >= 0).all() and (fi >= 0).all() and (sd >= 0).all() and (sd < 2).all()
+    key = np.unique((dt << 6) | (sym.astype(np.int64) << 4) | (li.astype(np.int64) << 1) | sd)
+    M = np.bincount(((key >> 4) & 3) * NSEC + (key >> 6) // 1_000_000_000,
                     minlength=3 * NSEC).reshape(3, NSEC).astype(np.float32)
-    del mv
+    del key
+    sec = dt // 1_000_000_000
+    del dt
+    sym, li, fi = sym.astype(np.int64), li.astype(np.int64), fi.astype(np.int64)
     p = PIDX[li * 6 + fi]
     b = np.where(matched, np.minimum(np.searchsorted(TAU, np.nan_to_num(lat), side="left"), NB - 2), NB - 1)
     k = ~already & (p >= 0)
