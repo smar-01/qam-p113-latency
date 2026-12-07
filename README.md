@@ -172,6 +172,9 @@ above `--max-day-cost`, stops pulling at `--max-total-cost`, and records each ti
 `--only` limits a run to event ids, tickers or `TICKER_YYYY-MM-DD` keys. Use `--sessions rth` to halve
 memory and time on very active days (NVDA).
 
+Results from the 2026-12-07 run, and which conclusions hold up, are in
+`results/events/FINDINGS.md`.
+
 The pass/fail bars B1-B6 are in the `event_batch.py` docstring and were committed before any event day
 was processed: big-move windows slower than the rest of the day (B1), event days slower than controls
 (B2), the match-rate check on B2 (B3), Nasdaq's lead by listing exchange (B4), agreement across clocks
