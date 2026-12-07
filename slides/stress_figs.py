@@ -159,7 +159,8 @@ def multiday(clock="ts_event"):
     b = pd.read_csv(md / "multiday_bars.csv")
     b = b[(b.clock == clock) & b.bar.isin(["M1", "M2", "M3", "M4"])].set_index("bar")
     fig, (ax, bx) = plt.subplots(1, 2, figsize=(16, 4.6), dpi=200, gridspec_kw={"width_ratios": [2.1, 1]})
-    x = np.arange(len(d))
+    dates = pd.to_datetime(d.day)
+    x = np.arange(len(d)) + 1.5 * np.r_[0, np.cumsum(dates.diff().dt.days.to_numpy()[1:] > 10)]  # gap after Aug 4
     ax.axhline(0, color=INK, lw=1)
     ax.scatter(x, (d.geo_ratio - 1) * 100, s=46, color=VOL, zorder=3, label="matched reactions, volatile vs calm")
     ax.scatter(x, (d.traffic_matched_ratio - 1) * 100, s=40, marker="D", facecolor="none", edgecolor=INK, lw=1.4,
