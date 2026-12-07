@@ -10,13 +10,10 @@
 <div class="card orange pop" style="--i:3; flex:1;"><h3>The HMM did not carry over</h3><p class="small">Frozen after two days, its high state was slower on 71% of new days; the bar was 80%.</p></div>
 </div>
 <p class="foot">p113 · <span class="speaker">Sam</span> · checks/multiday.py · bars written before any new day was processed · exchange clock; Databento’s agrees (+16%, +5%)</p>
-<aside>SAM (1:15). TALKING POINTS
-• Three days was not enough: 35 more days, 9/21 to 11/12, same pipeline, bars written before.
-• Slower in volatile seconds on every new day: about 17%.
-• At equal traffic about 6% survives: a third of the effect, clearly above zero.
-• Wider days are slower days (Spearman +0.51). Nasdaq moves first on all 38 days.
-• The HMM regime model failed on the new days (71% vs an 80% bar), so we dropped it.
-
-SCRIPT
-Three days was not enough, so we pulled 35 more trading days from Databento, late September to mid November, and ran the same pipeline, with the pass and fail bars written into the code before any new day was processed. Each dot is one day. Matched reactions are slower in volatile seconds on every one of the 35 new days, about 17 percent. At equal quote traffic about 6 percent survives, a third of the effect, and with this many days that is clearly above zero. Counting misses, the average wait is about 1 percent shorter: more followers catch up, just later. Across days, wider days are slower days. Nasdaq moves first on every day. We also tried a model that picks the regimes itself, a hidden Markov model fitted on two days; on the new days its high state was slower on only 71 percent of days against our bar of 80, so we drop it.</aside>
+<aside>SAM (1:15).<br>
+• Three days wasn't enough, so we pulled 35 more trading days, late September to mid November, and wrote the bars down before running them.<br>
+• Each dot is a day. Reactions are slower in volatile seconds on every single new day, about 17 percent.<br>
+• At equal traffic about 6 percent survives. So about a third of the effect isn't just traffic, and with this many days it's clearly real.<br>
+• Across days, wider days are slower days, and Nasdaq moves first on all 38.<br>
+• We also tried a hidden Markov model to pick the regimes for us. It missed its bar on the new days, so we dropped it.</aside>
 </section>

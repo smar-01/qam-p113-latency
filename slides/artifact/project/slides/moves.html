@@ -27,14 +27,11 @@
 </div>
 </div>
 <p class="foot">p113 · <span class="speaker">Macdonald</span> · p113/latency.py, p113/regimes.py, event_batch.py</p>
-<aside>MACDONALD (1:15). TALKING POINTS
-• A move = a venue changes its best bid or ask to a new price.
-• Another venue already at that price did not react: dropped.
-• Latency = time until the follower reaches the new price. Over 10 ms = a miss, kept, not dropped.
-• Volatile = top 25% of seconds by 5-minute realized volatility. The cut was fixed before the run.
-• We compare in logs because latencies are skewed. Every result must hold on both clocks.
-→ back to Sam.
-
-SCRIPT
-Exactly what we count. A move is a venue changing its best bid or ask to a new price. For every other venue we ask: was it already there? If so, it did not react, and we drop it. If not, the reaction latency is the time until its best price reaches that new price. If that takes more than 10 milliseconds we call it a miss, because by then the leader has usually moved again, and we keep the misses rather than throw them away. For volatility we take the median midpoint across venues each second, and the realized volatility over the last five minutes; the top quarter of seconds for that stock and day are volatile, a cut we fixed before running anything. We compare calm and volatile in logs, because latencies are skewed and a few long waits would otherwise swamp the average. And every result has to hold on both clocks. Back to Sam for what one of these moves looks like.</aside>
+<aside>MACDONALD (1:15).<br>
+• A move is simple: one venue changes its best bid or ask to a new price.<br>
+• Then we look at every other venue. If it's already at that price, it didn't react to anything, so we drop it.<br>
+• If not, the latency is how long it takes to get to that price. Over 10 milliseconds we call it a miss, and we keep the misses.<br>
+• Volatile means the top quarter of seconds by five-minute realized volatility, and we fixed that cut before we ran anything.<br>
+• We compare in logs, because a few really long waits would swamp a plain average. And every result has to hold on both clocks.<br>
+• Back to Sam for what one of these moves actually looks like.</aside>
 </section>
