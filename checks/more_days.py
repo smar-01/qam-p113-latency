@@ -38,7 +38,8 @@ from p113 import latency, regimes  # noqa: E402
 from p113.load import bbo_changes, find_raw, load_raw  # noqa: E402
 import stress_tests  # noqa: E402
 
-OUT2 = ROOT / "outputs_v2"
+OUT2 = ROOT / "outputs_v2"  # replaced by --out-root
+DATA = ROOT / "data"  # replaced by --data-root
 RES = ROOT / "results" / "more_days"
 SYMS = ["AAPL", "SPY", "MSFT"]
 ORIGINAL = ["2026-08-04", "2026-10-13", "2026-10-15"]
