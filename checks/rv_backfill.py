@@ -55,7 +55,10 @@ def main():
         for p in sorted(a.out_root.iterdir()):
             if not (p / "stress_ts_event.npz").exists():
                 continue
-            if any(rth_empty(p / f"realized_vol_{c}.csv", p.name) for c in ("ts_recv", "ts_event")):
+            # ts_recv only: multiday.py labels both clocks from realized_vol_ts_recv.csv, as the original stress
+            # tests did. Exchange-clock rv stays 20-50% covered even with the age rule off (12-07: checking it
+            # made this loop redo the same days).
+            if rth_empty(p / "realized_vol_ts_recv.csv", p.name):
                 todo.append(p.name)
         if not todo:
             finished = status.exists() and "RUNNING" not in status.read_text(encoding="utf-8").splitlines()[0]
