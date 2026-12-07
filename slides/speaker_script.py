@@ -22,7 +22,7 @@ def main():
     rows, total, by = [], 0, {}
     for k, sid in enumerate(order, 1):
         src = (DECK / "slides" / f"{sid}.html").read_text(encoding="utf-8")
-        title = text(re.search(r"<h2[^>]*>(.*?)</h2>", src, re.S).group(1))
+        title = text(re.search(r"<h([12])[^>]*>(.*?)</h\1>", src, re.S).group(2))
         aside = re.search(r"<aside>(.*?)</aside>", src, re.S)
         m = re.match(r"\s*([A-Z]+) \((\d+):(\d\d)\)\.\s*(.*)", text(aside.group(1)) if aside else "", re.S)
         if not m:
